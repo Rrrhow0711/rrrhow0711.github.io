@@ -5,32 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1934">
 <title>作品集｜Hao's Room</title>
-<meta name="description" content="摸摸三花貓、打開 Hao OS，探索冠豪的 IT 作品、維運筆記、機票與電腦零件比價。">
+<meta name="description" content="摸摸小胖貓、打開 Hao OS，探索冠豪的 IT 作品、維運筆記、機票與電腦零件比價。">
 <script>
   if (location.hash === '#flights' || location.hash === '#parts')
     location.replace('/' + location.hash.slice(1) + '/' + location.search)
 </script>
-<link rel="icon" href="/room/cat.svg">
+<link rel="icon" href="/room/cat.svg?v=tabby1">
 <link rel="preload" as="font" type="font/woff2" href="/room/pixel.woff2" crossorigin>
 <link rel="stylesheet" href="/room/room.css">
-<script src="/room/cat.js" defer></script><script src="/room/app.js" defer></script>
+<script src="/room/cat.js?v=tabby1" defer></script><script src="/room/app.js?v=tabby1" defer></script>
 </head>
 <body>
 <main id="home">
 <div id="stars" aria-hidden="true"></div>
 <header>
-<h1><img src="/room/cat.svg" alt="">Hao's Room</h1>
+<h1><img src="/room/cat.svg?v=tabby1" alt="">Hao's Room</h1>
 <nav id="prices" aria-label="比價工具"></nav>
 <a href="/portfolio/" class="portfolio pixelbtn" aria-label="Portfolio 作品集"><span data-icon="folder"></span>Portfolio</a>
 <button id="menubtn" class="square" aria-label="開啟選單" aria-expanded="false" aria-controls="menu" data-icon="menu"></button>
 </header>
 <nav id="menu" aria-label="首頁選單" hidden></nav>
 <div id="scene">
-<img id="art" fetchpriority="high" src="/room/room.webp" alt="台北的像素小房間，木桌上擺著電腦，窗邊有沙發、書櫃和相機。地毯上坐著一隻三花貓。">
+<img id="art" fetchpriority="high" src="/room/room.webp" alt="台北的像素小房間，木桌上擺著電腦，窗邊有沙發、書櫃和相機。地毯上坐著一隻胖虎斑。">
 <div id="sky"></div><div id="ambient"></div><div id="lampLight"></div>
 <div class="steam" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="spots"></div>
-<button id="pet" aria-label="摸摸三花貓" data-do="pet">
+<button id="pet" aria-label="摸摸小胖貓" data-do="pet">
 <canvas width="62" height="57" id="cat"></canvas>
 <span id="heart" aria-hidden="true"></span><span id="petword"></span>
 </button>

@@ -18,7 +18,7 @@ const paths={
  photo:'M1 6h6V3h9v3h7v15H1zM3 8v11h18V8zM9 9h6v2h2v5h-2v2H9v-2H7v-5h2zM10 11v5h4v-5z',
  star:'M10 1h4v6h8v4h-3v3h-2v4h2v4h-4v-2H9v2H5v-4h2v-4H5v-3H2V7h8z'
 }
-const icon=k=>k==='cat'?'<img width="24" src="/room/cat.svg" alt="">':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="'+paths[k]+'"/></svg>'
+const icon=k=>k==='cat'?'<img width="24" src="/room/cat.svg?v=tabby1" alt="">':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
 const prices='<a href="/flights/">'+icon('plane')+'機票比價</a><a href="/parts/">'+icon('chip')+'電腦比價</a>'
 const tabs={desktop:['pc','我的作品'],about:['id','關於我'],notes:['note','技術筆記'],photo:['photo','拍張明信片'],terminal:['terminal','終端機'],badges:['star','成就紀錄']}
@@ -72,8 +72,8 @@ function action(a){
  addVisit(a)
  if(a.startsWith('#')){navigate(pageURL(a.slice(1)));return}
  if(a==='pet'){
-  state.count++;save();kitty('happy',1750);tone(740);tone(980,.1)
-  $('#petword').textContent=['喵～','呼嚕呼嚕','再摸一下！','₊ ♡ ₊'][(state.count-1)%4]
+  state.count++;save();const belly=state.count%3===0;kitty(belly?'belly':'happy',belly?4400:1750);tone(740);tone(980,.1)
+  $('#petword').textContent=belly?'翻肚肚～':['喵～','呼嚕呼嚕','再摸一下！','₊ ♡ ₊'][(state.count-1)%4]
   if(state.count===10)notify('解鎖成就　專業鏟屎官')
  }
  if(a==='hints'){let on=$('#home').classList.toggle('show');$('#hints').setAttribute('aria-pressed',on);$('#hints').setAttribute('aria-label',on?'隱藏物件名稱':'顯示物件名稱')}
@@ -88,7 +88,7 @@ function action(a){
   try{audio??=new AudioContext();audio.resume();sound=!sound;ctl('#audio',sound?'sound':'mute',sound?'關閉音效':'開啟音效');tone(523);tone(784,.13);notify('互動音效已'+(sound?'開啟':'關閉'))}catch{notify('這台裝置無法播放音效')}
  }
  if(a==='coffee'){notify('咖啡已補充，今天少一個 Bug！');tone(420);tone(640,.1)}
- if(a==='rest'){kitty('sleep',9000);notify('噓，三花在打盹。')}
+ if(a==='rest'){kitty('sleep',9000);notify('噓，小胖貓在打盹。')}
  if(a==='close')home()
  if(a==='download')download()
 }
@@ -109,7 +109,7 @@ const projects=[
  ['prices','電腦與機票比價','查看每日價格與歷史走勢。','GitHub Pages　·　資料視覺化','plane','購買電腦零件時，我想知道這週的報價算不算便宜。規劃旅行時，則想看兩人都帶行李的完整票價。這兩種比較，用的基準很不同。','電腦頁先整理各品牌的低價，再看每日平均走勢。機票頁依出發日期和航空公司分類，把兩人的來回托運行李納入總價，並列出與上次的價差。'],
  ['assets','IT 資產管理系統','一台電腦換了人，過去的紀錄還找得到嗎？','Next.js　·　Supabase　·　開發中','chip','將 Excel 的資產清冊整理成可查詢的設備、使用者和軟體資料。遇到同事換機或歸還設備時，還需要保留當時的領用關係。','把使用者與電腦之間的關係獨立記錄，再用安裝紀錄追蹤軟體。下方範例可以切換時間，觀察同一台設備的領用歷史。'],
  ['excel','Excel 圖片相容工具','讓使用舊版 Office 的同事也看得到圖片。','Excel　·　VBA　·　工具原型','note','不同版本的 Excel 對「放置於儲存格」的圖片支援不同。遇到需要交換有圖片的清冊時，收到檔案的人可能只能看見錯誤值。','在能讀取原圖的版本批次轉成浮動圖片，按原來的儲存格排列。驗證時要檢查列高、縮放、排序和跨版本重新開啟後的位置。'],
- ['room','Hao’s Room','把作品集做成一間可以逛的像素工作室。','JavaScript　·　Canvas　·　像素動畫','cat','我想把日常的 IT 工作、專案和貓放在同一個空間。喜歡探索的人可以點開書架或電腦，想快速瀏覽的人也可以直接進作品集。','房間物件用相對座標定位。三花貓用獨立的像素圖層畫出來，讓牠眨眼、打盹和甩尾。卡片和桌面讀取同一份專案資料。']
+ ['room','Hao’s Room','把作品集做成一間可以逛的像素工作室。','JavaScript　·　Canvas　·　像素動畫','cat','我想把日常的 IT 工作、專案和貓放在同一個空間。喜歡探索的人可以點開書架或電腦，想快速瀏覽的人也可以直接進作品集。','房間物件用相對座標定位。我家的虎斑貓用獨立的像素圖層畫出來，讓牠眨眼、打盹和甩尾。卡片和桌面讀取同一份專案資料。']
 ]
 const bio='我是冠豪，在室內設計公司做 IT／MIS。平常處理 Windows、Office 和設計軟體的問題，也喜歡把反覆出現的工作寫成小工具。'
 const github='<a class="action" href="https://github.com/Rrrhow0711" target="_blank" rel="noopener">'+icon('terminal')+'GitHub · Rrrhow0711</a>'
@@ -121,7 +121,7 @@ function detail(p,from){
   prices:'<div class="links">'+prices+'</div>',
   assets:'<div class="demo"><b>DEMO-017　／　模擬資產紀錄</b><div class="links">'+['03/01 領用','06/10 歸還','06/12 轉交'].map((t,i)=>'<button data-step="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div><p id="assign">使用者　同事甲　·　繪圖軟體已安裝</p></div>',
   excel:'<p class="callout">測試重點　保留原始檔，用副本核對轉換前後的圖片數量與列印結果。</p>',
-  room:'<button class="action" data-do="close">'+icon('cat')+'回房間找三花</button>'
+  room:'<button class="action" data-do="close">'+icon('cat')+'回房間找小胖貓</button>'
  }
  return '<a class="back" href="'+pageURL(from)+'">'+icon('folder')+' 所有作品</a><h2>'+p[1]+'</h2><small>'+p[3]+'</small><p>'+p[5]+'</p><h3>我的做法</h3><p>'+p[6]+'</p>'+more[p[0]]
 }
@@ -132,9 +132,9 @@ function deskContent(id){
  case 'about':return about()
  case 'notes':return '<h2>維運筆記</h2><details open><summary>Outlook 有聯絡人，寄信時卻選不到？</summary><p>先分辨是哪一本通訊錄。建立郵件後點「收件者」，查看清單內有沒有個人聯絡人資料夾。</p><p>在傳統版 Outlook 切到「人員」，開啟該資料夾的內容，檢查「Outlook 通訊錄」頁籤中的顯示選項。若整個選項無法操作，記下帳戶種類、Office 版本與套用的組織原則，再交叉測試其他設定檔。</p></details><details><summary>SketchUp 啟動閃退，如何縮小排查範圍？</summary><p>先記下時間與版本，分別測試空白模型和原始檔副本。如果只有雙擊檔案時出錯，再比對程式內開啟的結果與副檔名關聯。</p><p>接著從 Windows 事件檢視器找同一時間的應用程式錯誤，記錄模組、例外代碼，再逐項測試外掛。故障模組只是排查線索，還需要用相同操作驗證。</p></details>'
  case 'terminal':return '<h2>Terminal</h2><div class="term"><pre id="log">Hao OS  /  Local Terminal\n輸入 help 查看指令。</pre><form id="cli"><label for="cmd">hao ~ $</label><input id="cmd" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-label="輸入指令"><button>執行</button></form></div><div class="links">'+['help','whoami','skills','projects','cat','clear'].map(x=>'<button data-cmd="'+x+'">'+x+'</button>').join('')+'</div>'
- case 'photo':return '<h2>來自台北的明信片</h2><canvas id="snap" width="1080" height="700"></canvas><p>把今天的窗景和三花一起帶走。</p><button class="action" data-do="download">'+icon('photo')+'儲存明信片 PNG</button>'
+ case 'photo':return '<h2>來自台北的明信片</h2><canvas id="snap" width="1080" height="700"></canvas><p>把今天的窗景和小胖貓一起帶走。</p><button class="action" data-do="download">'+icon('photo')+'儲存明信片 PNG</button>'
  case 'badges':{
-  const badges=[['初次見面','第一次進入房間',true],['專業鏟屎官','摸摸三花貓 '+state.count+' / 10 次',state.count>=10],['夜貓子','凌晨 0 至 6 點造訪',state.visited.includes('midnight')],['好奇寶寶','探索全部 9 個物件 · '+spots.filter(([a])=>state.visited.includes(a)).length+'/9',spots.every(([a])=>state.visited.includes(a))],['電腦工程師','開啟終端機',state.visited.includes('terminal')],['老朋友','累積造訪 '+state.days.length+' / 7 天',state.days.length>=7]]
+  const badges=[['初次見面','第一次進入房間',true],['專業鏟屎官','摸摸小胖貓 '+state.count+' / 10 次',state.count>=10],['夜貓子','凌晨 0 至 6 點造訪',state.visited.includes('midnight')],['好奇寶寶','探索全部 9 個物件 · '+spots.filter(([a])=>state.visited.includes(a)).length+'/9',spots.every(([a])=>state.visited.includes(a))],['電腦工程師','開啟終端機',state.visited.includes('terminal')],['老朋友','累積造訪 '+state.days.length+' / 7 天',state.days.length>=7]]
   return '<h2>成就紀錄</h2><p>已解鎖 '+badges.filter(b=>b[2]).length+' / 6　·　保存在這台裝置的瀏覽器</p>'+badges.map(([name,desc,on])=>'<div class="badge '+(on?'earned':'')+'">'+icon('star')+'<b>'+name+'</b><span>'+desc+'</span></div>').join('')
  }
  }
@@ -197,7 +197,7 @@ function route(){
  $('#home').inert=true;overlay.hidden=false
  addVisit(id);document.title=(p?p[1]:pro?'作品集':tabs[id][1])+"｜Hao's Room"
  const content=p?detail(p,id):pro?'<div class="intro"><span>林冠豪　/　IT · MIS</span><h2>把重複的工作，做成工具。</h2><p>'+bio+'</p></div><div class="collection">'+projects.map(p=>card(p,'work')).join('')+'</div><div class="links">'+github+tab('notes')+'</div>':deskContent(id)
- overlay.innerHTML=pro?'<article class="work" aria-label="作品集"><div class="top"><button data-do="close"><img src="/room/cat.svg" alt="">Hao&#39;s Room</button><a href="/#about">關於我</a><button data-do="close">回房間</button></div>'+content+'</article>':'<article role="dialog" aria-modal="true" aria-label="Hao OS" class="window"><div class="bar">'+icon('pc')+'Hao OS '+closeButton+'</div><div class="desk"><nav>'+Object.keys(tabs).map(k=>tab(k).replace('<a ',k===id?'<a aria-current="page" ':'<a ')).join('')+'</nav><section>'+content+'</section></div></article>'
+ overlay.innerHTML=pro?'<article class="work" aria-label="作品集"><div class="top"><button data-do="close"><img src="/room/cat.svg?v=tabby1" alt="">Hao&#39;s Room</button><a href="/#about">關於我</a><button data-do="close">回房間</button></div>'+content+'</article>':'<article role="dialog" aria-modal="true" aria-label="Hao OS" class="window"><div class="bar">'+icon('pc')+'Hao OS '+closeButton+'</div><div class="desk"><nav>'+Object.keys(tabs).map(k=>tab(k).replace('<a ',k===id?'<a aria-current="page" ':'<a ')).join('')+'</nav><section>'+content+'</section></div></article>'
  overlay.scrollTop=0;overlay.querySelector('button').focus({preventScroll:true})
  if(!pro)overlay.querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'})
  if(id==='photo')postcard()
