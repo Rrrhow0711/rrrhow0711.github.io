@@ -9,18 +9,17 @@
   panel.id = 'private-links'
   panel.setAttribute('aria-labelledby', 'private-title')
   panel.innerHTML = `
-    <div><strong id="private-title">★ 私人捷徑</strong><button id="dismiss">關閉</button></div>
+    <div><strong id="private-title">★ 私人捷徑</strong><button id="logout" hidden>登出</button><button id="dismiss" aria-label="關閉">×</button></div>
     <p role="status"></p>
     <button id="login" hidden>使用 Google 登入</button>
-    <button id="logout" hidden>登出</button>
     <section hidden>
-      <ul></ul>
       <form>
         <label>名稱<input name="titleText" required maxlength="60" placeholder="常用網站"></label>
         <label>網址<input type="url" name="address" required maxlength="2048" placeholder="https://" autocomplete="off"></label>
         <button type="submit">新增捷徑</button>
         <button type="button" hidden>取消編輯</button>
       </form>
+      <ul></ul>
     </section>`
   document.body.append(panel)
   const find = s => panel.querySelector(s)
@@ -38,8 +37,44 @@
   find('#dismiss').onclick = () => panel.close()
   panel.onclose = () => document.querySelector('#menubtn').focus()
   panel.onkeydown = e => e.stopPropagation()
-  open.onclick = async () => {
+  const rails = ['.media','.ai'].map(selector => document.querySelector('.shortcuts ' + selector))
+  const add = document.createElement('button')
+  add.className = 'add-link'
+  add.setAttribute('aria-haspopup','dialog')
+  add.innerHTML = '<i aria-hidden="true">＋</i>新增捷徑'
+  add.onclick = () => {
+    open.click()
+    if (links && !busy) {
+      reset()
+      form.elements.titleText.focus()
+    }
+  }
+  function paintRails() {
+    document.querySelectorAll('.shortcuts .mine').forEach(el => el.remove())
+    add.remove()
+    const shorter = () => rails[0].childElementCount <= rails[1].childElementCount ? rails[0] : rails[1]
+    const colors = ['#98ebd1','#ffb796','#9cdcff','#ffadd1']
+    list.querySelectorAll('a').forEach((link, index) => {
+      const tile = link.cloneNode(false)
+      tile.className = 'mine'
+      tile.title = link.textContent
+      const icon = document.createElement('i')
+      icon.setAttribute('aria-hidden','true')
+      icon.textContent = Array.from(link.textContent.trim())[0]?.toUpperCase() || '★'
+      icon.style.setProperty('--accent', colors[index % colors.length])
+      const label = document.createElement('span')
+      label.textContent = link.textContent
+      tile.append(icon,label)
+      shorter().append(tile)
+    })
+    shorter().append(add)
+  }
+  paintRails()
+  open.onclick = () => {
     panel.showModal()
+    start()
+  }
+  async function start() {
     if (ready) return
     status('連線中…')
     try {
@@ -76,6 +111,7 @@
       unsubscribe?.()
       reset()
       list.replaceChildren()
+      paintRails()
       links = null
       login.hidden = !!user
       logout.hidden = !user
@@ -121,8 +157,10 @@
           row.append(a, edit, remove)
           list.append(row)
         })
+        paintRails()
       }, error => {
         list.replaceChildren()
+        paintRails()
         links = null
         find('section').hidden = true
         status(error.code === 'permission-denied' ? '這個帳號沒有權限，請登出後改用站主帳號。' : '無法同步，請重新登入。')
@@ -147,4 +185,5 @@
       }
     }
   }
+  start()
 })()
