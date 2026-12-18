@@ -77,6 +77,12 @@
     return [...map.values()].sort((x, y) => order(x.group) - order(y.group) || x.group.localeCompare(y.group) || x.depart.localeCompare(y.depart));
   }
 
+  // 每一列後面的小走勢圖：那家航空每天的含托運總價
+  function sparkOf(t, dates, air) {
+    const multi = new Set(dates.flatMap(d => [...t.days.get(d).keys()])).size > 1;
+    return window.StockChart.spark(dates.filter(d => t.days.get(d).has(air)).map(d => ({ date: d, value: t.days.get(d).get(air).total })), multi ? air : "最便宜");
+  }
+
   // Airlines not in the latest query: show the last time they were seen, or 尚未取得.
   function missingRows(t, dates, today) {
     const have = today.map(o => o.airline);
@@ -85,10 +91,11 @@
     for (const d of dates) for (const [a, o] of t.days.get(d)) if (!have.includes(a)) earlier.set(a, o);
     const rows = [...earlier.values()].sort((x, y) => x.total - y.total).map(o =>
       `<tr class="miss"><td><div class="a">${esc(o.airline)}</div><div class="m">${esc(o.out_flight || "—")} / ${esc(o.ret_flight || "—")}</div></td>
-        <td colspan="5" class="m">這次尚未取得。上次 ${md(o.date)} 查到雙人含托運 ${nt(o.total)}</td></tr>`);
+        <td colspan="5" class="m">這次尚未取得。上次 ${md(o.date)} 查到雙人含托運 ${nt(o.total)}</td>
+        <td class="sp">${sparkOf(t, dates, o.airline)}</td></tr>`);
     const shown = [...earlier.keys()];
     for (const a of ROUTE) if (!covered(a) && !shown.some(s => s.includes(a)))
-      rows.push(`<tr class="miss"><td><div class="a">${esc(a)}</div></td><td colspan="5" class="m">尚未取得</td></tr>`);
+      rows.push(`<tr class="miss"><td><div class="a">${esc(a)}</div></td><td colspan="5" class="m">尚未取得</td><td class="sp"><span class="flat">—</span></td></tr>`);
     return rows.join("");
   }
 
@@ -116,10 +123,11 @@
         <td class="g">${bagCell(o)}</td>
         <td class="n tot">${n0(o.total)}${tmax != null && tmax !== o.total ? `<div class="m">最高 ${n0(tmax)}</div>` : ""}</td>
         <td class="n">${change(o.total, prevOf(o.airline))}</td>
+        <td class="sp">${sparkOf(t, dates, o.airline)}</td>
       </tr>`;
     }).join("") + missingRows(t, dates, today);
     const table = `<div class="fscroll"><table class="ftable">
-      <thead><tr><th>航空 / 航班</th><th>時間</th><th class="n">票價<br>2人含稅</th><th>托運行李</th><th class="n">含托運<br>2人總價</th><th class="n">比上次</th></tr></thead>
+      <thead><tr><th>航空 / 航班</th><th>時間</th><th class="n">票價<br>2人含稅</th><th>托運行李</th><th class="n">含托運<br>2人總價</th><th class="n">比上次</th><th>走勢</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
 
     const notes = today.filter(o => o.note || o.source).map(o => {

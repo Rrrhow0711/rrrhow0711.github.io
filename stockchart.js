@@ -147,5 +147,41 @@
     draw();
   }
 
-  window.StockChart = { mount };
+  // 表格每一列後面的小走勢圖。points 同上；回傳 SVG 字串。
+  // name 給了的話，點小圖會把同一區的大圖切到那條線。
+  function spark(points, name) {
+    if (!points || !points.length) return '<span class="flat">—</span>';
+    const W = 150, H = 40, P = 4, n = points.length, vals = points.map(p => p.value);
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (min === max) { min -= 1; max += 1; }
+    const x = i => n === 1 ? W / 2 : P + i * (W - 2 * P) / (n - 1);
+    const y = v => P + (max - v) * (H - 2 * P) / (max - min);
+    const first = vals[0], last = vals[n - 1];
+    const dir = n > 1 && last > first ? "up" : n > 1 && last < first ? "down" : "flat";
+    const gid = "sp" + (++uid);
+    const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join("");
+    const area = n > 1 ? `<path d="${line}L${x(n - 1).toFixed(1)},${H}L${x(0).toFixed(1)},${H}Z" fill="url(#${gid})"/>` : "";
+    const step = n === 1 ? W : (W - 2 * P) / (n - 1);
+    const hits = points.map((p, i) => `<rect x="${(x(i) - step / 2).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" fill="transparent"><title>${md(p.date)}　NT$${n0(p.value)}${p.note ? "　" + esc(p.note) : ""}</title></rect>`).join("");
+    const c = changeText(last, n > 1 ? first : null);
+    return `<div class="spark ${dir}"${name != null ? ` data-series="${esc(name)}" title="點一下在上面的大圖看${esc(name)}"` : ""}>
+      <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+        <defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+        ${n > 1 ? `<line x1="0" x2="${W}" y1="${y(first).toFixed(1)}" y2="${y(first).toFixed(1)}" class="sb"/>` : ""}
+        ${area}<path d="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="${(x(n - 1) - 3).toFixed(1)}" y="${(y(last) - 3).toFixed(1)}" width="6" height="6" fill="currentColor"/>${hits}
+      </svg>
+      <div class="sc">${n > 1 ? `${c.txt.replace(/（.*/, "")} <small>${md(points[0].date)} 起</small>` : `只有 ${md(points[0].date)}`}</div>
+    </div>`;
+  }
+
+  // 點表格裡的小圖 → 同一區的大圖切到那條線
+  document.addEventListener("click", e => {
+    const sp = e.target.closest(".spark[data-series]"); if (!sp) return;
+    const sec = sp.closest("section"), big = sec && sec.querySelector(".stock");
+    const btn = big && [...big.querySelectorAll(".stock-pick button")].find(b => b.textContent === sp.dataset.series);
+    if (btn) { btn.click(); big.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  });
+
+  window.StockChart = { mount, spark };
 })();

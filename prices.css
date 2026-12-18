@@ -181,3 +181,15 @@ h1 { font: 700 26px/1.25 var(--pixel); margin: 8px 0 4px; text-shadow: 0 3px var
 .stock-plot .cl rect { fill: var(--text); }
 .stock-plot .cl text { fill: var(--ink); }
 @media (max-width: 440px) { .stock { padding: 10px 8px 8px; } .stock-v { font-size: 23px; } .stock-c { font-size: 14px; } }
+
+/* 表格每一列後面的小走勢圖 */
+.ftable td.sp { width: 1%; white-space: nowrap; vertical-align: middle; padding-top: 4px; padding-bottom: 4px; }
+.spark { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+.spark.up { color: var(--up); } .spark.down { color: var(--down); }
+.spark[data-series] { cursor: pointer; }
+.spark svg { display: block; }
+.spark:hover svg { background: var(--soft); outline: 2px solid var(--line); }
+.spark .sb { stroke: var(--muted); stroke-dasharray: 3 3; opacity: .6; }
+.spark .sc { font-size: 13px; min-width: 92px; line-height: 1.3; }
+.spark .sc small { display: block; font-size: 11px; color: var(--muted); }
+main { max-width: 1120px; }

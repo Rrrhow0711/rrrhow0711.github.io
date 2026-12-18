@@ -49,11 +49,17 @@ function partHTML(part, days) {
     ? `<p class="fsum">${md(cur.date)} 查到 ${today.length} ${unit}${stale}。最便宜是${esc(keyOf(cheapest))} ${nt(cheapest.price)}；最貴的${esc(keyOf(dearest))}多 ${n0(dearest.price - cheapest.price)}。平均比前一天 ${change(avg, prevAvg)}。</p>`
     : `<p class="fsum">${md(cur.date)} 只查到${esc(keyOf(cheapest))}${stale}：${nt(cheapest.price)}。比前一天 ${change(avg, prevAvg)}。</p>`;
 
+  // 每一列後面的小走勢圖：那個品牌（通路）每天的價格
+  const multi = new Set(hist.flatMap(h => [...mapOf(h.e).keys()])).size > 1;
+  const sparkOf = k => window.StockChart.spark(
+    hist.filter(h => mapOf(h.e).has(k)).map(h => { const b = mapOf(h.e).get(k); return { date: h.date, value: b.price, note: byShop ? b.brand : b.shop }; }),
+    multi ? k : "平均");
   const rows = today.map(b => `<tr${b === cheapest && today.length > 1 ? ' class="best"' : ""}>
       <td><div class="a">${esc(keyOf(b))}</div><div class="m">${esc(b.product || "—")}</div></td>
       <td class="g">${esc(byShop ? (b.brand || "—") : (b.shop || "—"))}</td>
       <td class="n tot">${n0(b.price)}</td>
       <td class="n">${change(b.price, prevOf(keyOf(b)))}</td>
+      <td class="sp">${sparkOf(keyOf(b))}</td>
     </tr>`);
   // 最近幾天有、今天沒有的
   const seen = new Set(today.map(keyOf));
@@ -62,11 +68,12 @@ function partHTML(part, days) {
       if (seen.has(k)) continue;
       seen.add(k);
       rows.push(`<tr class="miss"><td><div class="a">${esc(k)}</div><div class="m">${esc(b.product || "—")}</div></td>
-        <td colspan="3" class="m">這次沒查到。上次 ${md(hist[i].date)} 是 ${nt(b.price)}（${esc(byShop ? b.brand : b.shop)}）</td></tr>`);
+        <td colspan="3" class="m">這次沒查到。上次 ${md(hist[i].date)} 是 ${nt(b.price)}（${esc(byShop ? b.brand : b.shop)}）</td>
+        <td class="sp">${sparkOf(k)}</td></tr>`);
     }
   }
   const table = `<div class="fscroll"><table class="ftable">
-    <thead><tr><th>${byShop ? "通路 / 商品" : "品牌 / 型號"}</th><th>${byShop ? "品牌" : "通路"}</th><th class="n">最低價</th><th class="n">比上次</th></tr></thead>
+    <thead><tr><th>${byShop ? "通路 / 商品" : "品牌 / 型號"}</th><th>${byShop ? "品牌" : "通路"}</th><th class="n">最低價</th><th class="n">比上次</th><th>走勢</th></tr></thead>
     <tbody>${rows.join("")}</tbody></table></div>`;
 
   // 每天的價格：一天一列，一欄平均，再一個品牌（通路）一欄。
