@@ -1,11 +1,10 @@
-/* 比價頁共用樣式：沿用首頁 room/ 的像素風（深夜藍、奶油色、黃色按鈕、階梯切角） */
-@font-face { font-family: Pixel; src: url(/room/pixel.woff2); font-weight: 700; font-display: swap; }
+/* 比價頁共用樣式：沿用首頁 room/ 的像素風外觀（深夜藍、奶油色、黃色按鈕、階梯切角），字型用一般字體 */
 :root {
   color-scheme: dark;
   --bg: #1b1934; --card: #25213f; --text: #fff1cb; --muted: #b3aac8;
   --line: #4a4368; --soft: #2f2a4d; --accent: #ffbb63; --up: #ff7a66; --down: #7ee08a;
   --yellow: #ffea99; --ink: #211d39; --shadow: #100e24;
-  --pixel: Pixel, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
+  --pixel: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   /* 階梯切角，跟首頁按鈕同一個形狀 */
   --p: polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
 }
@@ -17,7 +16,8 @@ body {
   /* 淡淡的像素格點當底 */
   background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px);
   background-size: 8px 8px;
-  font: 16px/1.55 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font: 16px/1.55 var(--pixel);
+  font-variant-numeric: tabular-nums;
 }
 main {
   max-width: 960px; margin: 0 auto;
@@ -68,7 +68,7 @@ h1 { font: 700 26px/1.25 var(--pixel); margin: 8px 0 4px; text-shadow: 0 3px var
 .row .b { font: 700 16px/1.3 var(--pixel); }
 .row .p { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .row .r { text-align: right; white-space: nowrap; font-family: var(--pixel); font-weight: 700; }
-.row .r .s { font: 400 12px/1.4 "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: var(--muted); }
+.row .r .s { font: 400 12px/1.4 var(--pixel); color: var(--muted); }
 .row .r b { font-weight: 700; }
 .tag {
   display: inline-block; font: 700 11px/1.5 var(--pixel); color: var(--ink); background: var(--down);
