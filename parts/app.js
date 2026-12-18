@@ -1,10 +1,11 @@
-// 電腦零件比價：版面跟機票比價一樣，每個零件一張表，一個品牌（或通路）一列，下面是每天的價格。
+// 電腦零件比價：版面跟機票比價一樣：每個零件一張股票風格折線圖（stockchart.js）、一張表（一個品牌或通路一列），下面是每天的價格。
 const nt = n => "NT$" + Math.round(n).toLocaleString("en-US");
 const n0 = n => Math.round(n).toLocaleString("en-US");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = d => { const [, m, day] = d.split("-"); return `${+m}/${+day}`; };
 const TREND_DAYS = 14;   // 每天價格表顯示最近幾天
 const MISS_DAYS = 7;     // 最近幾天出現過、今天沒查到的品牌，也列出來
+const CHARTS = {};       // part.id -> 折線圖的資料，render 後交給 StockChart
 
 function change(now, before) {
   if (before == null || now == null) return '<span class="flat">—</span>';
@@ -81,7 +82,17 @@ function partHTML(part, days) {
     }).join("")}
     </tbody></table></div></details>` : "";
 
-  return `<section class="ftrip">${head}${sum}${table}${trend}</section>`;
+  // 折線圖：平均、最低，再來每個品牌（通路）一條
+  const allKeys = [...new Set(hist.flatMap(h => [...mapOf(h.e).keys()]))]
+    .sort((a, b) => (mapOf(cur.e).get(a)?.price ?? 1e12) - (mapOf(cur.e).get(b)?.price ?? 1e12));
+  CHARTS[part.id] = [
+    { name: "平均", points: hist.map(h => ({ date: h.date, value: h.e.avg ?? h.e.price })) },
+    { name: "最低", points: hist.map(h => { const b = [...mapOf(h.e).values()].sort((x, y) => x.price - y.price)[0]; return { date: h.date, value: b.price, note: `${keyOf(b)}・${byShop ? b.brand : b.shop}` }; }) },
+    ...(allKeys.length > 1 ? allKeys.map(k => ({ name: k, points: hist.filter(h => mapOf(h.e).has(k)).map(h => { const b = mapOf(h.e).get(k); return { date: h.date, value: b.price, note: byShop ? b.brand : b.shop }; }) })) : [])
+  ];
+  const chart = `<div class="stock" data-chart="${esc(part.id)}"></div>`;
+
+  return `<section class="ftrip">${head}${sum}${chart}${table}${trend}</section>`;
 }
 
 function render(db, filter) {
@@ -92,7 +103,9 @@ function render(db, filter) {
     if (filter !== "全部" && filter !== cat) continue;
     out.push(`<div class="group">${esc(cat)}</div>` + db.parts.filter(p => p.category === cat).map(p => partHTML(p, days)).join(""));
   }
-  document.getElementById("groups").innerHTML = out.join("");
+  const root = document.getElementById("groups");
+  root.innerHTML = out.join("");
+  root.querySelectorAll("[data-chart]").forEach(el => window.StockChart.mount(el, CHARTS[el.dataset.chart]));
 }
 
 async function load() {

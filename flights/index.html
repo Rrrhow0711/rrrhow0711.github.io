@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="/prices.css?v=pixel3">
+<link rel="stylesheet" href="/prices.css?v=chart1">
 </head>
 <body>
 <main>
@@ -23,9 +23,10 @@
     <p class="sub" id="f-sub">讀取中…</p>
     <p class="banner" id="f-sheet" hidden></p>
     <div id="f-groups"></div>
-    <p class="note">每組日期一張表，一家航空一列，列的是那家最便宜的組合，金額都是兩個人的新台幣。「含托運 2人總價」＝票價加上兩人去回各一件托運行李；華航、長榮、星宇這類票價本身就含行李。底色那列是最便宜的。「比上次」是跟同一家上一次查到的價格比。表格下面可以看每天的價格和資料來源。每天的資料來自 Muse 寫的 <a href="https://docs.google.com/spreadsheets/d/1G2cj1hAyvK3eGN89RbgTIR42Ljzke9hebjEkgxr-omE/edit">沖繩機票試算表</a>，12/17 以前的資料在 <a href="https://github.com/Rrrhow0711/pc-parts-prices/tree/main/flights/data">flights/data</a>。</p>
+    <p class="note">每組日期一張表，一家航空一列，列的是那家最便宜的組合，金額都是兩個人的新台幣。「含托運 2人總價」＝票價加上兩人去回各一件托運行李；華航、長榮、星宇這類票價本身就含行李。底色那列是最便宜的。「比上次」是跟同一家上一次查到的價格比。折線圖是每天最便宜的含托運總價，也可以切換看單一航空，滑過或手指拖動可以看每天的價格，紅色是比起點漲、綠色是跌。表格下面可以看每天的價格和資料來源。每天的資料來自 Muse 寫的 <a href="https://docs.google.com/spreadsheets/d/1G2cj1hAyvK3eGN89RbgTIR42Ljzke9hebjEkgxr-omE/edit">沖繩機票試算表</a>，12/17 以前的資料在 <a href="https://github.com/Rrrhow0711/pc-parts-prices/tree/main/flights/data">flights/data</a>。</p>
   </section>
 </main>
-<script src="app.js"></script>
+<script src="/stockchart.js?v=1"></script>
+<script src="app.js?v=chart1"></script>
 </body>
 </html>

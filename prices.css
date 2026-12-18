@@ -150,3 +150,34 @@ h1 { font: 700 26px/1.25 var(--pixel); margin: 8px 0 4px; text-shadow: 0 3px var
 .banner a { color: var(--accent); }
 .banner a:hover { color: var(--yellow); }
 @media (max-width: 440px) { .stat { padding: 5px 6px; } .stat .v { font-size: 14px; } .stat .v small { font-size: 11px; } .price { font-size: 23px; } }
+
+/* 股票風格折線圖（stockchart.js） */
+.stock { background: var(--card); border: 3px solid var(--text); box-shadow: 6px 6px var(--shadow); padding: 12px 12px 10px; margin: 0 6px 16px 0; }
+.stock-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.stock-now { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.stock-v { font: 26px/1.15 var(--pixel); color: var(--text); font-variant-numeric: tabular-nums; }
+.stock-c { font-size: 15px; font-variant-numeric: tabular-nums; }
+.stock-d { font-size: 12px; color: var(--muted); }
+.stock-pick, .stock-range { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.stock-pick::-webkit-scrollbar, .stock-range::-webkit-scrollbar { display: none; }
+.stock-pick { margin: 10px 0 2px; }
+.stock-range { margin-top: 6px; }
+.stock-pick button, .stock-range button {
+  flex: none; min-height: 32px; padding: 2px 10px; font: 14px/1 var(--pixel); cursor: pointer;
+  color: var(--muted); background: var(--soft); border: 2px solid var(--line); border-radius: 0; touch-action: manipulation;
+}
+.stock-pick button:hover, .stock-range button:hover { color: var(--text); }
+.stock-pick button[aria-pressed="true"] { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
+.stock-range button[aria-pressed="true"] { color: var(--text); border-color: var(--text); background: var(--bg); }
+.stock-plot { margin-top: 6px; min-width: 0; }
+.stock-plot svg { display: block; max-width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.stock-plot .g { stroke: var(--line); stroke-dasharray: 2 4; }
+.stock-plot .base { stroke: var(--muted); stroke-dasharray: 5 4; opacity: .7; }
+.stock-plot .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.stock-plot text { fill: var(--muted); font: 12px var(--pixel); font-variant-numeric: tabular-nums; }
+.stock-plot .tag text { fill: var(--ink); }
+.stock-plot .cx, .stock-plot .cy { stroke: var(--text); stroke-dasharray: 3 3; }
+.stock-plot .cd { stroke: var(--text); stroke-width: 2; }
+.stock-plot .cl rect { fill: var(--text); }
+.stock-plot .cl text { fill: var(--ink); }
+@media (max-width: 440px) { .stock { padding: 10px 8px 8px; } .stock-v { font-size: 23px; } .stock-c { font-size: 14px; } }
