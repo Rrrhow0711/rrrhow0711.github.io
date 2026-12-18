@@ -54,3 +54,15 @@ h1{font-size:clamp(20px,5.7vw,38px);gap:8px}.portfolio{margin-left:auto;font-siz
 @media(max-width:610px) and (orientation:landscape){#prices{gap:6px}#prices a{font-size:12px}.portfolio{display:none}header{gap:6px}}
 @media(max-width:340px){.top button:first-child img{display:none}.top{gap:9px}}
 .intro h2,.project span span{text-wrap:balance}
+
+#private-links{margin:auto;width:min(440px,94vw);max-height:85dvh;background:#25213f;color:var(--cream);border:3px solid;padding:20px;box-shadow:6px 6px #100e25;border-radius:7px;font-size:16px;text-align:left}
+#private-links::backdrop{background:#100e25bb}
+#private-links :is(div,li){display:flex;align-items:center;gap:8px}
+#private-links strong{font-size:20px;flex:1}
+#private-links button{background:var(--yellow);color:var(--ink);padding:9px 12px;font-weight:bold;border-radius:4px}
+#private-links p{margin:14px 0;line-height:1.6}
+#private-links ul{margin:12px 0;padding:0}
+#private-links li{border-bottom:1px dashed #827999;padding:8px 0}
+#private-links a{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--yellow);text-decoration:underline}
+#private-links input{display:block;width:100%;margin:5px 0 14px;padding:10px;background:#fff6da;color:var(--ink);font:inherit}
+#private-links button:disabled{opacity:.6}
