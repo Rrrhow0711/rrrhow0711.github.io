@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
+<title>電腦零件每日價格</title>
+<link rel="icon" href="/room/cat.svg">
+<link rel="stylesheet" href="/prices.css">
+</head>
+<body>
+<main>
+  <nav class="menu" aria-label="首頁與比價工具">
+    <a class="home-link" href="/"><img width="24" height="18" src="/room/cat.svg" alt="">回首頁</a>
+    <a class="tool-link" href="/flights/">機票比價</a>
+    <a class="tool-link" href="/parts/" aria-current="page">電腦比價</a>
+  </nav>
+  <section id="view-parts">
+    <h1>電腦零件每日價格</h1>
+    <p class="sub" id="sub">讀取中…</p>
+    <div class="tabs" id="tabs" role="toolbar" aria-label="分類"></div>
+    <div id="groups"></div>
+    <p class="note">每天查台灣主要通路（原價屋、欣亞、PChome、momo、Yahoo購物中心、順發）各品牌的最低價，大字是各品牌價格的平均，單位新台幣。記憶體只算 Kingston、Crucial、Corsair、G.Skill、ADATA；顯示卡只算 ASUS、MSI、GIGABYTE；處理器列的是各通路的盒裝價。點走勢圖可看每天的平均價。<a href="/pc-parts-prices/data/prices.json">原始資料</a></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
