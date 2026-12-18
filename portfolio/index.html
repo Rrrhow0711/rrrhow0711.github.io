@@ -13,8 +13,8 @@
 <link rel="icon" href="/room/cat.svg?v=tabby1">
 <link rel="preload" as="font" type="font/woff2" href="/room/pixel.woff2" crossorigin>
 <link rel="stylesheet" href="/room/room.css">
-<link rel="stylesheet" href="/room/links.css">
-<script src="/room/cat.js?v=tabby1" defer></script><script src="/room/app.js?v=tabby1" defer></script>
+<link rel="stylesheet" href="/room/links.css?v=duo3">
+<script src="/room/cat.js?v=duo3" defer></script><script src="/room/app.js?v=duo3" defer></script>
 </head>
 <body>
 <main id="home">
@@ -27,12 +27,13 @@
 </header>
 <nav id="menu" aria-label="首頁選單" hidden></nav>
 <div id="scene">
-<img id="art" fetchpriority="high" src="/room/room.webp" alt="台北的像素小房間，木桌上擺著電腦，窗邊有沙發、書櫃和相機。地毯上坐著一隻胖虎斑。">
+<img id="art" fetchpriority="high" src="/room/room.webp" alt="台北的像素小房間，木桌上擺著電腦，窗邊有沙發、書櫃和相機。地毯上有 Q 寶和一隻胖虎斑。">
 <div id="sky"></div><div id="ambient"></div><div id="lampLight"></div>
 <div class="steam" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="spots"></div>
+<button id="qbao" aria-label="跟 Q 寶打招呼" data-do="qbao"><canvas width="192" height="208" id="dot"></canvas><span>Q 寶</span></button>
 <button id="pet" aria-label="摸摸小胖貓" data-do="pet">
-<canvas width="62" height="57" id="cat"></canvas>
+<canvas width="124" height="114" id="cat"></canvas>
 <span id="heart" aria-hidden="true"></span><span id="petword"></span>
 </button>
 </div>
@@ -48,7 +49,7 @@
   </div>
 </nav>
 <div class="mobile">
-<p>嗨，我是冠豪。<br>電腦裡有我的作品，地毯上那位是室友。</p>
+<p>嗨，我是冠豪。<br>電腦裡有我的作品，地毯上是 Q 寶和小胖貓。</p>
 <div id="quick"></div>
 </div>
 <footer>

@@ -68,11 +68,44 @@ ctl('#audio','mute','開啟音效')
 function toggleMenu(open){
  $('#menu').hidden=!open;$('#menubtn').setAttribute('aria-expanded',open);$('#menubtn').setAttribute('aria-label',open?'關閉選單':'開啟選單')
 }
+// Separate frame sequences for idle, hello, jump and cheering.
+const qBuddy=(()=>{
+ const img=new Image(), ctx=$('#dot').getContext('2d')
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const frames=[[0,1,2,3,4,5,4,2,1,0],[0,1,2,3,2,1,2,3],[0,1,2,3,4],[0,1,2,3,4,5]]
+ let row=0, frame=-1, start=0, timer
+ function animate(){
+  if(!img.naturalWidth)return
+  const elapsed=performance.now()-start
+  if(row && elapsed>=frames[row].length*155){row=0;start=performance.now();frame=-1}
+  const n=reduce.matches?(row?2:0):Math.floor((performance.now()-start)/(row?155:350))%frames[row].length
+  if(n!==frame){
+   ctx.clearRect(0,0,192,208)
+   ctx.drawImage(img,frames[row][n]*192,row*208,192,208,0,0,192,208)
+   frame=n
+  }
+  if(!reduce.matches||row)timer=setTimeout(animate,row?75:170)
+ }
+ function play(which=0){
+  clearTimeout(timer);row=which;frame=-1;start=performance.now();animate()
+ }
+ const ready=new Promise(resolve=>{img.onload=()=>{play();resolve()};img.onerror=()=>{$('#qbao').hidden=true;resolve()}})
+ img.src='/room/qbao.webp'
+ reduce.addEventListener('change',()=>play())
+ return Object.assign(play,{ready})
+})()
+let greeting=0
 function action(a){
+ if(a==='qbao'){
+  const i=greeting++%3
+  qBuddy(i+1);tone(660);tone(880,.12)
+  notify(['Q 寶：嗨，歡迎回家！','Q 寶：今天也辛苦啦！','Q 寶：一起摸摸小胖貓吧！'][i])
+  return
+ }
  addVisit(a)
  if(a.startsWith('#')){navigate(pageURL(a.slice(1)));return}
  if(a==='pet'){
-  state.count++;save();const belly=state.count%3===0;kitty(belly?'belly':'happy',belly?4400:1750);tone(740);tone(980,.1)
+  qBuddy(3);state.count++;save();const belly=state.count%3===0;kitty(belly?'belly':'happy',belly?4400:1750);tone(740);tone(980,.1)
   $('#petword').textContent=belly?'翻肚肚～':['喵～','呼嚕呼嚕','再摸一下！','₊ ♡ ₊'][(state.count-1)%4]
   if(state.count===10)notify('解鎖成就　專業鏟屎官')
  }
@@ -132,7 +165,7 @@ function deskContent(id){
  case 'about':return about()
  case 'notes':return '<h2>維運筆記</h2><details open><summary>Outlook 有聯絡人，寄信時卻選不到？</summary><p>先分辨是哪一本通訊錄。建立郵件後點「收件者」，查看清單內有沒有個人聯絡人資料夾。</p><p>在傳統版 Outlook 切到「人員」，開啟該資料夾的內容，檢查「Outlook 通訊錄」頁籤中的顯示選項。若整個選項無法操作，記下帳戶種類、Office 版本與套用的組織原則，再交叉測試其他設定檔。</p></details><details><summary>SketchUp 啟動閃退，如何縮小排查範圍？</summary><p>先記下時間與版本，分別測試空白模型和原始檔副本。如果只有雙擊檔案時出錯，再比對程式內開啟的結果與副檔名關聯。</p><p>接著從 Windows 事件檢視器找同一時間的應用程式錯誤，記錄模組、例外代碼，再逐項測試外掛。故障模組只是排查線索，還需要用相同操作驗證。</p></details>'
  case 'terminal':return '<h2>Terminal</h2><div class="term"><pre id="log">Hao OS  /  Local Terminal\n輸入 help 查看指令。</pre><form id="cli"><label for="cmd">hao ~ $</label><input id="cmd" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-label="輸入指令"><button>執行</button></form></div><div class="links">'+['help','whoami','skills','projects','cat','clear'].map(x=>'<button data-cmd="'+x+'">'+x+'</button>').join('')+'</div>'
- case 'photo':return '<h2>來自台北的明信片</h2><canvas id="snap" width="1080" height="700"></canvas><p>把今天的窗景和小胖貓一起帶走。</p><button class="action" data-do="download">'+icon('photo')+'儲存明信片 PNG</button>'
+ case 'photo':return '<h2>來自台北的明信片</h2><canvas id="snap" width="1080" height="700"></canvas><p>把今天的窗景、Q 寶和小胖貓一起帶走。</p><button class="action" data-do="download">'+icon('photo')+'儲存明信片 PNG</button>'
  case 'badges':{
   const badges=[['初次見面','第一次進入房間',true],['專業鏟屎官','摸摸小胖貓 '+state.count+' / 10 次',state.count>=10],['夜貓子','凌晨 0 至 6 點造訪',state.visited.includes('midnight')],['好奇寶寶','探索全部 9 個物件 · '+spots.filter(([a])=>state.visited.includes(a)).length+'/9',spots.every(([a])=>state.visited.includes(a))],['電腦工程師','開啟終端機',state.visited.includes('terminal')],['老朋友','累積造訪 '+state.days.length+' / 7 天',state.days.length>=7]]
   return '<h2>成就紀錄</h2><p>已解鎖 '+badges.filter(b=>b[2]).length+' / 6　·　保存在這台裝置的瀏覽器</p>'+badges.map(([name,desc,on])=>'<div class="badge '+(on?'earned':'')+'">'+icon('star')+'<b>'+name+'</b><span>'+desc+'</span></div>').join('')
@@ -153,7 +186,7 @@ function terminal(){
  document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>run(b.dataset.cmd))
 }
 async function postcard(){
- const c=$('#snap'),ctx=c.getContext('2d');await $('#art').decode()
+ const c=$('#snap'),ctx=c.getContext('2d');await Promise.all([$('#art').decode(),qBuddy.ready])
  ctx.fillStyle='#fff1d2';ctx.fillRect(0,0,1080,700);ctx.imageSmoothingEnabled=false
  ctx.filter=getComputedStyle($('#art')).filter;ctx.drawImage($('#art'),20,20,1040,585);ctx.filter='none'
  const color=getComputedStyle($('#sky'))
@@ -163,8 +196,12 @@ async function postcard(){
    ctx.save();ctx.beginPath();points.forEach(([,x,y])=>ctx.lineTo(20+10.4*x,20+5.85*y));ctx.closePath();ctx.globalCompositeOperation='color';ctx.fillStyle=color.backgroundColor;ctx.fill();ctx.restore()
   }
  }
- const a=$('#scene').getBoundingClientRect(),b=$('#pet').getBoundingClientRect()
- ctx.drawImage($('#cat'),20+(b.left-a.left)*1040/a.width,20+(b.top-a.top)*585/a.height,b.width*1040/a.width,b.height*585/a.height)
+ const a=$('#scene').getBoundingClientRect()
+ for(const sprite of [$('#dot'),$('#cat')]){
+  const b=sprite.getBoundingClientRect()
+  ctx.imageSmoothingEnabled=sprite.id==='dot'
+  ctx.drawImage(sprite,20+(b.left-a.left)*1040/a.width,20+(b.top-a.top)*585/a.height,b.width*1040/a.width,b.height*585/a.height)
+ }
  ctx.fillStyle='#1b1934';ctx.font='700 45px Pixel, monospace';ctx.fillText("Hao’s Room",47,666);ctx.font='700 26px Pixel, monospace';ctx.fillText('Taipei  /  '+today,730,662)
 }
 function download(){const a=document.createElement('a');a.download='Hao-Taipei-'+today+'.png';a.href=$('#snap').toDataURL();a.click()}

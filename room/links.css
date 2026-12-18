@@ -1,8 +1,8 @@
 /* The room occupies 83% of its artwork. Center each rail in the remaining space. */
 #home {
-  --art-width:min(94vw,158svh);
-  --rail:max(5.75vw,calc(25vw - var(--art-width) * .207));
-  --tile:min(7.2vw,10.4svh,116px);
+  --art-width:min(104vw,166svh);
+  --rail:max(4.4vw,calc(25vw - var(--art-width) * .207));
+  --tile:min(6.5vw,10.4svh,116px);
 }
 .shortcuts {display:contents}
 .shortcuts div {display:flex;position:absolute;z-index:3;top:50%;transform:translate(-50%,-50%);flex-direction:column;gap:clamp(14px,4svh,58px)}
@@ -32,7 +32,7 @@
   #home #scene {width:var(--art-width)}
 }
 @media (aspect-ratio > 1/1) and (max-height:490px) {
-  #home {--art-width:min(94vw,143svh);--tile:clamp(40px,10svh,50px)}
+  #home {--art-width:min(102vw,151svh);--tile:clamp(40px,10svh,50px)}
   .shortcuts div {top:51%;gap:10px}
   .shortcuts a {font-size:13px;gap:3px}
 }
@@ -44,3 +44,12 @@
   .shortcuts i {filter:drop-shadow(0 2px #100e23)}
   #home .mobile {margin-top:6px}
 }
+@media(aspect-ratio>1/1){#home #scene{top:51%}}
+@media(max-aspect-ratio:1/1){#home #scene{width:min(120vw,110svh)}}
+#scene #pet{left:52.4%;bottom:12.8%;width:13.5%}
+#qbao{position:absolute;left:35.7%;bottom:13.8%;width:15.2%;aspect-ratio:192/208;z-index:3}
+#qbao::before{content:"";position:absolute;bottom:0;left:19%;width:62%;height:7%;background:#71343044;border-radius:50%}
+#dot{display:block;width:100%;height:100%;position:relative;filter:drop-shadow(1px 2px 0 #65283542)}
+#qbao span{position:absolute;bottom:102%;left:50%;transform:translateX(-50%);background:var(--night);border:2px solid var(--cream);border-radius:5px;white-space:nowrap;font-weight:bold;padding:.15em .65em;font-size:clamp(12px,1.15cqw,21px);opacity:0;pointer-events:none}
+#home.show #qbao span,#qbao:is(:hover,:focus-visible) span{opacity:1}
+@media(aspect-ratio>1/1) and (max-height:490px){#home{min-height:310px}}

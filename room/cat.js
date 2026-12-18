@@ -1,115 +1,106 @@
-// Animated brown tabby. Coordinates are whole pixels on the 62 × 57 canvas.
-const kitty = (() => {
- const ctx=document.querySelector('#cat').getContext('2d'),button=document.querySelector('#pet')
- const ink='#281e29', stripe='#423036', shade='#6e5044', fur='#9b7355',
-       honey='#cc965d', sand='#ebba7b', cream='#ffe8ba', chin='#fff2d8'
+// Draw the tabby on a fine pixel grid, with independent paw, ear, eye and tail motion.
+const kitty=(()=>{
+ const button=document.querySelector('#pet'), c=document.querySelector('#cat').getContext('2d')
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const ink='#291e29',dark='#443033',brown='#795344',gold='#bd8956',tan='#eab877',white='#fff0cf'
  let mood='',until=0,look=0,wandering=false
- function rect(c,x,y,w=1,h=1){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
- function oval(c,x,y,w,h){
-  for(let i=-h;i<=h;i++){
-   const d=Math.round(w*Math.sqrt(1-i*i/(h*h)))
-   rect(c,x-d,y+i,2*d+1)
+ c.lineJoin=c.lineCap='round'
+ function paint(fill,stroke,width){
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+ }
+ function oval(x,y,w,h,color,stroke=null,width=1.6,angle=0){
+  c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);paint(color,stroke,width)
+ }
+ function path(d,fill,stroke=null,width=1.6){
+  const p=new Path2D(d)
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p)}
+ }
+ function mirror(fn){
+  for(const side of [1,-1]){
+   c.save();c.scale(side,1);fn(side);c.restore()
   }
  }
- function both(draw){
-  draw()
-  ctx.save();ctx.translate(57,0);ctx.scale(-1,1);draw();ctx.restore()
+ function toneMap(...colors){
+  const g=c.createLinearGradient(-5,-24,8,23)
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v))
+  return g
  }
- function face(blink,doze,twitch){
-  both(()=>{
-   // Tall, outward-pointing ears with a dark rim and tufts.
-   for(let i=0;i<15;i++){
-    let x=10+Math.floor(i/6)-twitch,w=3+i
-    rect(ink,x,3+i,w)
-    if(i)rect(shade,x+1,3+i,w-2)
-    if(i>2)rect('#c77869',x+2,3+i,w-4)
-    if(i>6)rect('#f3aa87',x+3,3+i,w-7)
-   }
-   rect(cream,14,12,1,3);rect(sand,15,14,2)
+ function face(blink,twitch){
+  mirror(()=>{
+   c.save();c.translate(23,-12);c.rotate(twitch)
+   path('M-11 -4 Q-3 -14 11 -22 Q15 -22 10 -5 L6 9Z',brown,ink,2)
+   path('M-6 -4 L10 -19 Q10 -6 5 3Z','#db9073')
+   path('M-4 -5 L6 -14 4 -8 8 -11 5 -2Z','#ffcca0')
+   path('M-4 -11 L11 -21 8 -18Z',tan)
+   c.restore()
   })
-  oval(ink,28,21,19,13);oval(shade,28,21,18,12)
-  oval(fur,28,20,17,11);oval(honey,28,23,16,8)
-  both(()=>{
-   rect(fur,11,14,4,4);rect(shade,12,14,3)
-   // M-shaped crown, light brows and cheek stripes.
-   rect(stripe,20,10,2,2);rect(stripe,21,12,2,3)
-   rect(stripe,22,14,2,4);rect(stripe,24,13,2,3)
-   rect(stripe,25,11,2,3);rect(stripe,26,9,3,4);rect(stripe,28,8,1)
-   rect(shade,27,13,2,3);rect(sand,24,10,1,3)
-   rect(shade,15,14,4);rect(shade,17,15,4)
-   rect(sand,16,17,5);rect(sand,20,18,3)
-   rect(stripe,11,19,4);rect(stripe,12,20,4)
-   rect(stripe,10,23,4);rect(stripe,13,24,3)
-   rect(stripe,12,27,4);rect(stripe,15,28,3)
-   oval(sand,20,24,5,3)
-   if(blink){
-    rect(ink,17,22,6,2);rect(ink,16,doze?21:23,2);rect(ink,22,doze?21:23,2)
-   }else{
-    oval(ink,20,22,4,4);rect(ink,15,19,3)
-    oval('#a7bf72',20,22,3,3);rect('#dfeb98',18,24,5)
-    rect('#dfeb98',19,25,3)
+  path('M-31 -6 Q-29 -24 0 -24 Q28 -24 31 -6 L34 4 31 4 33 9 Q25 21 6 24 Q0 26 -6 24 Q-25 21 -33 9 L-31 4 -34 4Z',toneMap('#553e37','#a97848','#f4c582'),ink,2)
+  mirror(side=>{
+   path('M0 -23 L5 -23 3 -16 7 -11 13 -21 17 -20 9 -5 5 -7 0 -14Z',dark)
+   path('M16 -13 L21 -18 25 -15 18 -10 13 -8Z M21 -5 L30 -10 31 -5 24 -3Z M21 3 L32 0 32 4 24 6Z M17 9 L31 8 27 12Z',dark)
+   path('M3 -1 Q8 -12 21 -8 Q10 -7 6 2Z',tan)
+   path('M4 5 Q16 10 22 4 Q18 12 6 11Z',tan)
+   c.save();c.translate(13,1);c.rotate(-.21)
+   if(blink)path('M-7 2 Q0 -5 7 2',null,ink,2.6)
+   else{
+    oval(0,0,8,7.3,ink)
+    oval(0,.6,6.4,5.9,'#c8c777')
+    path('M-6 0 Q-4 -10 6 -2 L6 0 Q0 -3 -6 1Z','#8b9148')
+    oval(look*side-1,0,3.7,5.7,'#211d2b')
+    oval(-1-2*side,-2.3,1.6,1.6,'#fffdf0')
+    oval(3,3,.9,.9,white)
    }
-   rect(stripe,24,24,1,2);rect(shade,25,26,1,2)
-   rect('#e49776',17,27,4)
-   rect(cream,6,26,7);rect(cream,13,27,2)
-   rect(cream,7,30,6);rect(cream,13,29,3)
+   c.restore()
+   path('M1 -19 L3 -15 2 -11Z M11 -18 L9 -14 8 -17Z M20 -12 L25 -14 23 -12Z',gold)
   })
-  if(!blink)for(let x of [20+look,36+look]){
-   oval('#211b27',x,22,2,3);rect('#fffef0',x-1,20,2,2);rect('#fffef0',x+1,23)
-  }
-  oval(cream,28,30,7,3);oval(chin,28,31,4,2)
-  rect(ink,26,26,5,2);rect('#d47e66',27,26,3,2)
-  rect(ink,28,28,1,2)
-  both(()=>{rect(ink,26,30,2);rect(ink,25,29);rect(fur,23,28)})
-  if(mood==='happy')rect('#f5898e',27,31,3,2)
- }
- function body(belly,step){
-  oval(ink,28,39,20,14);oval(shade,28,39,19,13);oval(fur,28,38,18,12)
-  oval(honey,28,42,14,10);oval(sand,28,43,11,9)
-  oval(cream,28,44,belly?8:5,7)
-  both(()=>{
-   rect(stripe,10,36,5,2);rect(stripe,12,38,5)
-   rect(stripe,10,41,6,2);rect(stripe,13,43,3)
-   rect(shade,17,34,7,2);rect(shade,22,36,6)
-  })
-  if(belly){
-   both(()=>{
-    oval(ink,20,36,4,5);oval(fur,20,36,3,4)
-    rect(stripe,17,36,6,2);rect(honey,19,39,4)
-    oval(ink,15,47,6,6);oval(fur,15,47,5,5)
-    oval(ink,15,48,3,2);rect('#62454a',14,47,3)
-    for(let x=12;x<=18;x+=3)rect(ink,x,44,1,2)
-   })
-   rect(honey,27,46,2)
-  }else{
-   for(const side of [-1,1]){
-    const x=28+side*8,y=50+step*side
-    rect(shade,x-5,37,11,13);rect(honey,x-4,37,9,12)
-    for(const h of [38,42])rect(stripe,x-3+side,h,7,2)
-    oval(ink,x,y,5,3);oval(fur,x,y,4,2);rect(sand,x-3,y-2,7,2)
-    rect(shade,x-2,y+1,1,2);rect(shade,x+2,y+1,1,2)
+  oval(0,18,10,6,white)
+  mirror(()=>{
+   oval(5,14,7.8,5.2,'#ffe1a6')
+   path('M0 13 Q3 19 7 16',null,dark,1.3)
+   for(let n=0;n<3;n++){
+    oval(8+n%2*2,12+n*1.6,.65,.55,brown)
+    path('M13 '+(12+n*2)+' Q22 '+(10+n*4)+' 37 '+(9+n*6),null,white,.8)
    }
-  }
+  })
+  path('M-4 10 Q0 8 4 10 L0 14Z','#ce8066',dark,1.3)
  }
  function draw(t){
   if(t>until){mood='';button.classList.remove('happy')}
   const moving=!motion.matches,doze=mood==='sleep',belly=mood==='belly'
   const blink=doze||mood==='happy'||(moving&&t%4300<150)
-  const step=wandering&&moving?Math.round(Math.sin(t/54)*2):0
-  const bob=moving&&Math.sin(t/460)>.3?1:0
-  ctx.clearRect(0,0,62,57)
-  oval('#75392c48',30,51,28,4)
-  const lift=10+(moving?5*Math.sin(t/420):0)
-  for(let j=0;j<2;j++)for(let i=0;i<=18;i++){
-   const y=Math.round(48-Math.pow(i/18,3)*lift)
-   oval(!j||i>=16?ink:i%7<4?fur:stripe,38+i,y,4-j,4-j)
+  const step=wandering&&moving?Math.sin(t/87)*3:0
+  const bob=moving?Math.sin(t/500):0
+  c.clearRect(0,0,124,114);c.save();c.translate(57,0)
+  oval(4,103,51,8,'#75392c50')
+  const lift=moving?Math.sin(t/490)*8:0
+  for(let j=0;j<2;j++)for(let i=0;i<=32;i++){
+   const a=i/32
+   oval(25+32*Math.sin(a*1.84),96-(25+lift)*a*a,7-j*1.8,7-j*1.8,!j||i>27?ink:i%8<4?brown:dark)
   }
-  ctx.save();ctx.translate(0,-Math.abs(step))
-  body(belly,step)
-  ctx.translate(0,doze?9:belly?-1:bob+(mood==='happy'?2:0))
-  face(blink,doze,moving&&t%5800<220?1:0)
-  ctx.restore()
+  c.translate(0,75-Math.abs(step))
+  oval(0,0,35,30,toneMap(dark,brown,gold),ink,2)
+  oval(0,6,22,22,toneMap(gold,tan,white))
+  mirror(side=>{
+   oval(26,11,12,16,brown,ink,1.5,.36)
+   path('M25 4 L37 7 37 10 26 7Z M26 11 L36 14 34 17 26 14Z',dark)
+   c.save();c.translate(belly?24:13,belly?2:17+step*side);c.rotate(belly?.9:0)
+   oval(0,-8,9,19,toneMap(brown,gold,tan),dark)
+   path('M-8 -14 L6 -11 9 -14 9 -9 5 -7 -8 -10Z M-8 -5 L7 -2 9 -5 8 0 5 1 -8 -2Z',dark)
+   oval(0,8,10,6,tan,ink)
+   path('M-3 10 L-3 13 M3 10 L3 13',null,brown)
+   c.restore()
+   if(belly){
+    oval(23,19,10,12,gold,ink,2,.45)
+    oval(22,22,5,4,ink)
+    for(let i=0;i<3;i++)oval(20+i*4,13+Math.abs(i-1)*2,1.7,2,ink)
+   }
+  })
+  c.translate(0,doze?-7:belly?-36:-32+bob+(mood==='happy'?3:0))
+  c.rotate(doze?-.16:mood==='happy'?.1:0)
+  face(blink,moving&&t%5700<260?.22:0)
+  c.restore()
  }
  const act=(v,ms=2000)=>{mood=v;until=performance.now()+ms;button.classList.toggle('happy',v==='happy'||v==='belly');draw(performance.now())}
  window.addEventListener('pointermove',e=>{look=e.clientX<innerWidth*.4?-1:e.clientX>innerWidth*.6?1:0})
@@ -119,7 +110,7 @@ const kitty = (() => {
  let left=false
  setInterval(()=>{
   if(motion.matches||mood||button.matches(':hover,:focus-visible')||document.hidden||document.querySelector('#home').inert)return
-  left=!left;wandering=true;button.style.left=left?'37.6%':'46.5%';button.style.bottom=left?'11.6%':'13.2%'
+  left=!left;wandering=true;button.style.left=left?'49%':'52.4%';button.style.bottom=left?'8.8%':'12.8%'
   setTimeout(()=>{wandering=false;if(left&&!mood)act('sleep',5600)},1800)
  },23500)
  return act
