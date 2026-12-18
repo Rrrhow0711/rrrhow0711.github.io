@@ -105,8 +105,8 @@ function action(a){
  addVisit(a)
  if(a.startsWith('#')){navigate(pageURL(a.slice(1)));return}
  if(a==='pet'){
-  qBuddy(3);state.count++;save();const belly=state.count%3===0;kitty(belly?'belly':'happy',belly?4400:1750);tone(740);tone(980,.1)
-  $('#petword').textContent=belly?'翻肚肚～':['喵～','呼嚕呼嚕','再摸一下！','₊ ♡ ₊'][(state.count-1)%4]
+  qBuddy(3);state.count++;save();kitty('belly',4400);tone(740);tone(980,.1)
+  $('#petword').textContent=state.count%3===0?'翻肚肚～':['喵～','呼嚕呼嚕','再摸一下！','₊ ♡ ₊'][(state.count-1)%4]
   if(state.count===10)notify('解鎖成就　專業鏟屎官')
  }
  if(a==='hints'){let on=$('#home').classList.toggle('show');$('#hints').setAttribute('aria-pressed',on);$('#hints').setAttribute('aria-label',on?'隱藏物件名稱':'顯示物件名稱')}
@@ -186,7 +186,7 @@ function terminal(){
  document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>run(b.dataset.cmd))
 }
 async function postcard(){
- const c=$('#snap'),ctx=c.getContext('2d');await Promise.all([$('#art').decode(),qBuddy.ready])
+ const c=$('#snap'),ctx=c.getContext('2d');await Promise.all([$('#art').decode(),qBuddy.ready,kitty.ready])
  ctx.fillStyle='#fff1d2';ctx.fillRect(0,0,1080,700);ctx.imageSmoothingEnabled=false
  ctx.filter=getComputedStyle($('#art')).filter;ctx.drawImage($('#art'),20,20,1040,585);ctx.filter='none'
  const color=getComputedStyle($('#sky'))
@@ -199,7 +199,7 @@ async function postcard(){
  const a=$('#scene').getBoundingClientRect()
  for(const sprite of [$('#dot'),$('#cat')]){
   const b=sprite.getBoundingClientRect()
-  ctx.imageSmoothingEnabled=sprite.id==='dot'
+  ctx.imageSmoothingEnabled=true
   ctx.drawImage(sprite,20+(b.left-a.left)*1040/a.width,20+(b.top-a.top)*585/a.height,b.width*1040/a.width,b.height*585/a.height)
  }
  ctx.fillStyle='#1b1934';ctx.font='700 45px Pixel, monospace';ctx.fillText("Hao’s Room",47,666);ctx.font='700 26px Pixel, monospace';ctx.fillText('Taipei  /  '+today,730,662)
