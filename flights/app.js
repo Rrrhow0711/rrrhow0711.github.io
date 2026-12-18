@@ -2,13 +2,14 @@
 // Reads Muse's daily rows from the Google Sheet「沖繩機票」(tab "data", one row per option),
 // plus the older flights/data/YYYY-MM-DD*.json files kept in the repo. Rows from the same query day are merged.
 // Each trip (組別 + 去回程日期) gets one table, one row per airline (its cheapest option that day),
-// plus a table of each airline's total over the last days.
+// plus a stock-style line chart (stockchart.js) and a table of each airline's total over the last days.
 (function () {
   const OWNER = "Rrrhow0711", REPO = "pc-parts-prices", DIR = "/pc-parts-prices/flights/data", MAX_FILES = 400, TREND_DAYS = 10;
   const DAY_RE = /^(\d{4}-\d{2}-\d{2})(-[A-Za-z0-9_-]+)?\.json$/;
   const SHEET_ID = "1G2cj1hAyvK3eGN89RbgTIR42Ljzke9hebjEkgxr-omE", SHEET_TAB = "data";
   const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
   const $ = id => document.getElementById(id);
+  const CHARTS = {}; // trip key -> 折線圖資料，畫完表格後交給 StockChart
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const WD = "日一二三四五六";
   const md = d => { const p = String(d).split("-"); return p.length === 3 ? `${+p[1]}/${+p[2]}` : String(d); };
@@ -140,7 +141,17 @@
       }).join("")}
       </tbody></table></div></details>` : "";
 
-    return `<section class="ftrip">${head}${sum}${table}${notesHTML}${trend}</section>`;
+    // 股票風格折線圖：每天最便宜的含托運總價，再來每家航空一條
+    const cheapAt = d => [...t.days.get(d).values()].sort((a, b) => a.total - b.total)[0];
+    const chartAirs = [...new Set(dates.flatMap(d => [...t.days.get(d).keys()]))]
+      .sort((a, b) => (t.days.get(last).get(a)?.total ?? 1e12) - (t.days.get(last).get(b)?.total ?? 1e12));
+    CHARTS[t.key] = [
+      { name: "最便宜", points: dates.map(d => { const o = cheapAt(d); return { date: d, value: o.total, note: o.airline }; }) },
+      ...(chartAirs.length > 1 ? chartAirs.map(a => ({ name: a, points: dates.filter(d => t.days.get(d).has(a)).map(d => ({ date: d, value: t.days.get(d).get(a).total })) })) : [])
+    ];
+    const chart = `<div class="stock" data-chart="${esc(t.key)}"></div>`;
+
+    return `<section class="ftrip">${head}${sum}${chart}${table}${notesHTML}${trend}</section>`;
   }
 
   // The old JSON files are listed in flights/data/index.json and read from this site itself,
@@ -259,6 +270,7 @@
     $("f-sub").textContent = `最新查詢 ${lastDate} · 已記錄 ${days.length} 天 · 金額為新台幣`;
     const trips = buildTrips(days);
     $("f-groups").innerHTML = trips.length ? trips.map(tripHTML).join("") : '<p class="sub">還沒有可以顯示的機票資料。</p>';
+    $("f-groups").querySelectorAll("[data-chart]").forEach(el => window.StockChart.mount(el, CHARTS[el.dataset.chart], { prefix: "NT$" }));
   }
 
   let started = false;
