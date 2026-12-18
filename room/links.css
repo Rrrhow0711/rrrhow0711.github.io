@@ -1,0 +1,46 @@
+/* The room occupies 83% of its artwork. Center each rail in the remaining space. */
+#home {
+  --art-width:min(94vw,158svh);
+  --rail:max(5.75vw,calc(25vw - var(--art-width) * .207));
+  --tile:min(7.2vw,10.4svh,116px);
+}
+.shortcuts {display:contents}
+.shortcuts div {display:flex;position:absolute;z-index:3;top:50%;transform:translate(-50%,-50%);flex-direction:column;gap:clamp(14px,4svh,58px)}
+.shortcuts .media {left:var(--rail)}
+.shortcuts .ai {left:calc(100% - var(--rail))}
+.shortcuts a {
+  display:grid; justify-items:center; gap:.42em; color:var(--cream);
+  font:700 clamp(15px,min(1.42vw,2.5svh),32px)/1.16 var(--pixel);
+  text-shadow:0 2px 0 #100e23;
+}
+.shortcuts i {
+  display:grid; place-items:center; width:var(--tile); aspect-ratio:1;
+  position:relative; isolation:isolate;
+  filter:drop-shadow(0 4px #110e24); transition:transform .18s ease,filter .18s ease;
+}
+.shortcuts i::before,.shortcuts i::after {
+  content:''; position:absolute; inset:0; clip-path:polygon(0 16%,5% 16%,5% 10%,10% 10%,10% 5%,16% 5%,16% 0,84% 0,84% 5%,90% 5%,90% 10%,95% 10%,95% 16%,100% 16%,100% 84%,95% 84%,95% 90%,90% 90%,90% 95%,84% 95%,84% 100%,16% 100%,16% 95%,10% 95%,10% 90%,5% 90%,5% 84%,0 84%);
+  z-index:-2;background:#cca4e9;
+}
+.shortcuts i::after {inset:clamp(2px, .3svh,4px);z-index:-1;background:linear-gradient(#382c50,#29233e);box-shadow:inset 0 -5px #221b36}
+.shortcuts img {width:58%;height:58%;object-fit:contain}
+.shortcuts .youtube img {width:66%;height:66%}
+.shortcuts a:is(:focus-visible,:hover) i {filter:drop-shadow(0 0 9px #d391ff85);transform:translateY(-3px) scale(1.08)}
+.shortcuts a:is(:focus-visible,:hover) i::before {background:#ffe69f}
+.shortcuts a:active i {transform:scale(.97)}
+@media (aspect-ratio > 1/1) {
+  #home #scene {width:var(--art-width)}
+}
+@media (aspect-ratio > 1/1) and (max-height:490px) {
+  #home {--art-width:min(94vw,143svh);--tile:clamp(40px,10svh,50px)}
+  .shortcuts div {top:51%;gap:10px}
+  .shortcuts a {font-size:13px;gap:3px}
+}
+@media (max-aspect-ratio:1/1) {
+  #home {--tile:clamp(44px,12.5vw,72px)}
+  .shortcuts {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(98%,580px);z-index:2}
+  .shortcuts div {display:contents}
+  .shortcuts a {font-size:clamp(13px,3.65vw,19px);gap:6px}
+  .shortcuts i {filter:drop-shadow(0 2px #100e23)}
+  #home .mobile {margin-top:6px}
+}

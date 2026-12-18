@@ -8,3 +8,11 @@
 - 兩個比價頁共用 prices.css。電腦價格讀取 /pc-parts-prices/data/prices.json，機票讀取原本的 Google 試算表及 /pc-parts-prices/flights/data/ 歷史資料。
 - [pc-parts-prices](https://github.com/Rrrhow0711/pc-parts-prices) 需要持續發布才能提供資料並保留舊書籤。沿用原本的更新方式即可，無需另存價格到此儲存庫。
 - Pixelify Sans 字型授權見 room/font-license.txt。
+
+## 首頁捷徑
+
+桌機左右分列，直向裝置在房間下方顯示一列。所有連結都在新分頁開啟。圖示儲存在 room/brands/，瀏覽首頁不需要向捷徑網站發送請求。
+
+- [Muse](https://muse.ai/images/landing/brand/muse-app-icon.svg) 採用 Meta 官網的 App 圖示。
+- Twitch 和 YouTube 使用 [Simple Icons](https://simpleicons.org/) 的圖形並套用品牌配色。
+- ChatGPT 和 Claude 使用 [Lobe Icons](https://github.com/lobehub/lobe-icons) 的 OpenAI 與 Claude 圖形，附有 [MIT 授權](room/brands/lobehub-license.txt)。商標屬於各自的權利人。
