@@ -1,10 +1,10 @@
-/* 比價頁共用樣式：沿用首頁 room/ 的像素風外觀（深夜藍、奶油色、黃色按鈕、階梯切角），字型用一般字體 */
+/* 比價頁共用樣式：沿用首頁 room/ 的像素風外觀（深夜藍、奶油色、黃色按鈕、階梯切角），字型用粉圓 Huninn（只有一種粗細，所以關掉瀏覽器假粗體） */
 :root {
   color-scheme: dark;
   --bg: #1b1934; --card: #25213f; --text: #fff1cb; --muted: #b3aac8;
   --line: #4a4368; --soft: #2f2a4d; --accent: #ffbb63; --up: #ff7a66; --down: #7ee08a;
   --yellow: #ffea99; --ink: #211d39; --shadow: #100e24;
-  --pixel: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --pixel: "Huninn", -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   /* 階梯切角，跟首頁按鈕同一個形狀 */
   --p: polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
 }
@@ -18,6 +18,7 @@ body {
   background-size: 8px 8px;
   font: 16px/1.55 var(--pixel);
   font-variant-numeric: tabular-nums;
+  font-synthesis: none;
 }
 main {
   max-width: 960px; margin: 0 auto;
