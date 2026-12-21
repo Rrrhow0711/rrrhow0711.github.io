@@ -1,6 +1,7 @@
 'use strict'
 const $=q=>document.querySelector(q)
 const paths={
+ learn:'M2 19h20v2H2zM3 12h4v5H3zM10 8h4v9h-4zM17 3h4v14h-4z',
  plane:'M18 2h4v4l-7 7v8l-2 2-3-8-4 3v3l-2 1-2-4 1-2h3l3-4-8-3 2-2h8z',
  chip:'M6 1v3H4v2H1v2h3v3H1v2h3v3H1v2h3v2h2v3h2v-3h3v3h2v-3h3v3h2v-3h2v-2h3v-2h-3v-3h3v-2h-3V8h3V6h-3V4h-2V1h-2v3h-3V1h-2v3H8V1zM6 6h12v12H6zM9 9h6v6H9z',
  folder:'M1 4h9v2h12v14H1zM3 9v9h17V9z',
@@ -21,14 +22,14 @@ const paths={
 const icon=k=>k==='cat'?'<img width="24" src="/room/cat.svg?v=tabby1" alt="">':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
 const prices='<a href="/flights/">'+icon('plane')+'機票比價</a><a href="/parts/">'+icon('chip')+'電腦比價</a>'
-const tabs={desktop:['pc','我的作品'],about:['id','關於我'],notes:['note','技術筆記'],photo:['photo','拍張明信片'],terminal:['terminal','終端機'],badges:['star','成就紀錄']}
-const pageURL=k=>k==='work'?'/portfolio/':k==='notes'?'/notes/':'/#'+k
+const tabs={desktop:['pc','Hao OS'],learning:['learn','學習進度'],about:['id','關於我'],photo:['photo','拍張明信片'],terminal:['terminal','終端機'],badges:['star','成就紀錄']}
+const pageURL=k=>'/#'+k
 const tab=k=>'<a href="'+pageURL(k)+'">'+icon(tabs[k][0])+tabs[k][1]+'</a>'
 $('#prices').innerHTML=prices
-$('#menu').innerHTML=prices+'<a href="/portfolio/">'+icon('folder')+'作品集</a>'+Object.keys(tabs).map(tab).join('').replace('我的作品','Hao OS')+'<button data-do="hints">'+icon('eye')+'物件提示</button><button data-do="auto">'+icon('clock')+'跟隨台北時間</button>'
-$('#quick').innerHTML='<a href="#desktop">'+icon('pc')+'Hao OS</a>'+tab('about')+tab('notes')+'<button data-do="pet">'+icon('cat')+'摸摸貓</button>'
+$('#menu').innerHTML=prices+['learning','desktop','about','photo','terminal','badges'].map(tab).join('')+'<button data-do="hints">'+icon('eye')+'物件提示</button><button data-do="auto">'+icon('clock')+'跟隨台北時間</button>'
+$('#quick').innerHTML='<a href="#desktop">'+icon('pc')+'Hao OS</a>'+tab('about')+tab('learning')+'<button data-do="pet">'+icon('cat')+'摸摸貓</button>'
 const spots=[
- ['#desktop','Hao OS',24.6,37,20.5,13],['#about','關於我',27.9,30.7,3.5,7.5],['#notes','技術筆記',56.3,52.7,9.5,15],
+ ['#desktop','Hao OS',24.6,37,20.5,13],['#about','關於我',27.9,30.7,3.5,7.5],['#learning','學習進度',56.3,52.7,9.5,15],
  ['time','切換窗景',64,22,19,19],['#photo','拍張明信片',65.6,46.2,5.8,6.8],['audio','耳機音效',20.5,27.5,6.5,10.5],
  ['light','開關檯燈',17.5,38.6,6.8,10.5],['coffee','喝杯咖啡',26.4,54.6,3.6,6.2],['rest','午睡一下',70.8,56,14.8,17]
 ]
@@ -43,6 +44,7 @@ function read(){try{return JSON.parse(localStorage.getItem('haoroom.v1'))||{}}ca
 function save(){try{localStorage.setItem('haoroom.v1',JSON.stringify(state))}catch{}}
 const taipei=()=>new Date(Date.now()+8*36e5).toISOString()
 const today=taipei().slice(0,10)
+state.visited=state.visited.map(x=>x==='#notes'?'#learning':x)
 if(!state.days.includes(today)&&state.days.length<7)state.days.push(today)
 const addVisit=name=>{if(!state.visited.includes(name))state.visited.push(name);save()}
 if(+taipei().slice(11,13)<6)addVisit('midnight')
@@ -138,33 +140,16 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!$('#menu').hidden){toggleMenu(false);$('#menubtn').focus()}else if(!$('#overlay').hidden)home();else if($('#home').classList.contains('show'))action('hints')}
 })
 $('#menu').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('#menu').contains(e.relatedTarget)&&e.relatedTarget!==$('#menubtn'))toggleMenu(false)})
-const projects=[
- ['prices','電腦與機票比價','查看每日價格與歷史走勢。','GitHub Pages　·　資料視覺化','plane','購買電腦零件時，我想知道這週的報價算不算便宜。規劃旅行時，則想看兩人都帶行李的完整票價。這兩種比較，用的基準很不同。','電腦頁先整理各品牌的低價，再看每日平均走勢。機票頁依出發日期和航空公司分類，把兩人的來回托運行李納入總價，並列出與上次的價差。'],
- ['assets','IT 資產管理系統','一台電腦換了人，過去的紀錄還找得到嗎？','Next.js　·　Supabase　·　開發中','chip','將 Excel 的資產清冊整理成可查詢的設備、使用者和軟體資料。遇到同事換機或歸還設備時，還需要保留當時的領用關係。','把使用者與電腦之間的關係獨立記錄，再用安裝紀錄追蹤軟體。下方範例可以切換時間，觀察同一台設備的領用歷史。'],
- ['excel','Excel 圖片相容工具','讓使用舊版 Office 的同事也看得到圖片。','Excel　·　VBA　·　工具原型','note','不同版本的 Excel 對「放置於儲存格」的圖片支援不同。遇到需要交換有圖片的清冊時，收到檔案的人可能只能看見錯誤值。','在能讀取原圖的版本批次轉成浮動圖片，按原來的儲存格排列。驗證時要檢查列高、縮放、排序和跨版本重新開啟後的位置。'],
- ['room','Hao’s Room','把作品集做成一間可以逛的像素工作室。','JavaScript　·　Canvas　·　像素動畫','cat','我想把日常的 IT 工作、專案和貓放在同一個空間。喜歡探索的人可以點開書架或電腦，想快速瀏覽的人也可以直接進作品集。','房間物件用相對座標定位。我家的虎斑貓用獨立的像素圖層畫出來，讓牠眨眼、打盹和甩尾。卡片和桌面讀取同一份專案資料。']
-]
 const bio='我是冠豪，在室內設計公司做 IT／MIS。平常處理 Windows、Office 和設計軟體的問題，也喜歡把反覆出現的工作寫成小工具。'
 const github='<a class="action" href="https://github.com/Rrrhow0711" target="_blank" rel="noopener">'+icon('terminal')+'GitHub · Rrrhow0711</a>'
 const closeButton='<button data-do="close" class="exit" aria-label="回到房間">×</button>'
-function card(p,from){return '<a class="project" href="'+pageURL(from)+(from==='work'?'#work/':'/')+p[0]+'"><span class="projectIcon">'+icon(p[4])+'</span><span><strong>'+p[1]+'</strong><span>'+p[2]+'</span><small>'+p[3]+'</small></span></a>'}
 function about(){return '<h2>嗨，我是冠豪。</h2><p>'+bio+'</p><h3>工作桌上</h3><p>電腦部署與資產管理、AD 帳號與權限、CAD 和 SketchUp 使用支援。遇到重複問題，我會先留下排查筆記，再試著自動化。</p><h3>離開電腦後</h3><p>研究相機、規劃下一趟日本旅行，還有陪貓。偶爾也會為了替牠畫一條尾巴，又坐回電腦前。</p>'+github}
-function detail(p,from){
- const more={
-  prices:'<div class="links">'+prices+'</div>',
-  assets:'<div class="demo"><b>DEMO-017　／　模擬資產紀錄</b><div class="links">'+['03/01 領用','06/10 歸還','06/12 轉交'].map((t,i)=>'<button data-step="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div><p id="assign">使用者　同事甲　·　繪圖軟體已安裝</p></div>',
-  excel:'<p class="callout">測試重點　保留原始檔，用副本核對轉換前後的圖片數量與列印結果。</p>',
-  room:'<button class="action" data-do="close">'+icon('cat')+'回房間找小胖貓</button>'
- }
- return '<a class="back" href="'+pageURL(from)+'">'+icon('folder')+' 所有作品</a><h2>'+p[1]+'</h2><small>'+p[3]+'</small><p>'+p[5]+'</p><h3>我的做法</h3><p>'+p[6]+'</p>'+more[p[0]]
-}
-$('#overlay').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b){document.querySelectorAll('[data-step]').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#assign').textContent='使用者　'+['同事甲','未指派','同事乙'][+b.dataset.step]+'　·　繪圖軟體已安裝'}})
 function deskContent(id){
  switch(id){
- case 'desktop':return '<h2>我的作品</h2>'+projects.map(p=>card(p,'desktop')).join('')
+ case 'desktop':return '<h2>常用工具</h2><div class="launcher">'+tab('learning')+prices+tab('terminal')+tab('photo')+tab('badges')+'</div>'
+ case 'learning':return '<div id="study"></div>'
  case 'about':return about()
- case 'notes':return '<h2>維運筆記</h2><details open><summary>Outlook 有聯絡人，寄信時卻選不到？</summary><p>先分辨是哪一本通訊錄。建立郵件後點「收件者」，查看清單內有沒有個人聯絡人資料夾。</p><p>在傳統版 Outlook 切到「人員」，開啟該資料夾的內容，檢查「Outlook 通訊錄」頁籤中的顯示選項。若整個選項無法操作，記下帳戶種類、Office 版本與套用的組織原則，再交叉測試其他設定檔。</p></details><details><summary>SketchUp 啟動閃退，如何縮小排查範圍？</summary><p>先記下時間與版本，分別測試空白模型和原始檔副本。如果只有雙擊檔案時出錯，再比對程式內開啟的結果與副檔名關聯。</p><p>接著從 Windows 事件檢視器找同一時間的應用程式錯誤，記錄模組、例外代碼，再逐項測試外掛。故障模組只是排查線索，還需要用相同操作驗證。</p></details>'
- case 'terminal':return '<h2>Terminal</h2><div class="term"><pre id="log">Hao OS  /  Local Terminal\n輸入 help 查看指令。</pre><form id="cli"><label for="cmd">hao ~ $</label><input id="cmd" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-label="輸入指令"><button>執行</button></form></div><div class="links">'+['help','whoami','skills','projects','cat','clear'].map(x=>'<button data-cmd="'+x+'">'+x+'</button>').join('')+'</div>'
+ case 'terminal':return '<h2>Terminal</h2><div class="term"><pre id="log">Hao OS  /  Local Terminal\n輸入 help 查看指令。</pre><form id="cli"><label for="cmd">hao ~ $</label><input id="cmd" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-label="輸入指令"><button>執行</button></form></div><div class="links">'+['help','whoami','skills','learn','cat','clear'].map(x=>'<button data-cmd="'+x+'">'+x+'</button>').join('')+'</div>'
  case 'photo':return '<h2>來自台北的明信片</h2><canvas id="snap" width="1080" height="700"></canvas><p>把今天的窗景、Q 寶和小胖貓一起帶走。</p><button class="action" data-do="download">'+icon('photo')+'儲存明信片 PNG</button>'
  case 'badges':{
   const badges=[['初次見面','第一次進入房間',true],['專業鏟屎官','摸摸小胖貓 '+state.count+' / 10 次',state.count>=10],['夜貓子','凌晨 0 至 6 點造訪',state.visited.includes('midnight')],['好奇寶寶','探索全部 9 個物件 · '+spots.filter(([a])=>state.visited.includes(a)).length+'/9',spots.every(([a])=>state.visited.includes(a))],['電腦工程師','開啟終端機',state.visited.includes('terminal')],['老朋友','累積造訪 '+state.days.length+' / 7 天',state.days.length>=7]]
@@ -175,8 +160,8 @@ function deskContent(id){
 function terminal(){
  const run=val=>{
   const cmd=val.trim().toLowerCase(),log=$('#log')
-  const answers={help:'whoami · skills · projects · contact · cat · clear',whoami:'冠豪 / IT & MIS / Taipei',skills:'Windows · Active Directory · Office · VBA · JavaScript',contact:'github.com/Rrrhow0711',cat:'  /ᐠ｡ꞈ｡ᐟ\\　喵～'}
-  if(cmd==='projects'){navigate(pageURL('desktop'));return}
+  const answers={help:'whoami · skills · learn · contact · cat · clear',whoami:'冠豪 / IT & MIS / Taipei',skills:'Windows · Active Directory · Office · VBA · JavaScript',contact:'github.com/Rrrhow0711',cat:'  /ᐠ｡ꞈ｡ᐟ\\　喵～'}
+  if(cmd==='learn'){navigate(pageURL('learning'));return}
   if(cmd==='clear')log.textContent=''
   else log.textContent+='\n$ '+val+'\n'+(Object.hasOwn(answers,cmd)?answers[cmd]:'找不到這個指令，試試 help。')
   if(cmd==='cat')tone(830)
@@ -216,29 +201,118 @@ function home(){navigate('/')}
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href]')
  if(!a || a.origin!==location.origin || e.defaultPrevented || e.button!==0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || a.target || a.hasAttribute('download'))return
- if(['/','/portfolio/','/notes/'].includes(a.pathname)){
+ if(a.pathname==='/'){
   e.preventDefault()
   navigate(a.href)
  }
 })
 function route(){
  toggleMenu(false)
- const section=location.pathname.split('/')[1]
- const initial=section==='portfolio'?'work':section==='notes'?'notes':''
- const [id,slug]=(location.hash.slice(1)||initial).split('/'),pro=id==='work',p=projects.find(p=>p[0]===slug)
- if(!pro&&!Object.hasOwn(tabs,id)){
+ let id=location.hash.slice(1).split('/')[0]
+ if(location.pathname!=='/' || id==='work' || id==='notes'){
+  id='learning'
+  history.replaceState(null,'',pageURL(id))
+ }
+ if(!Object.hasOwn(tabs,id)){
   overlay.hidden=true;$('#home').inert=false;overlay.innerHTML='';document.title="Hao's Room｜冠豪的像素工作室"
   if(previous&&previous.isConnected)previous.focus({preventScroll:true});return
  }
  if(overlay.hidden)previous=document.activeElement?.closest('#menu')?$('#menubtn'):document.activeElement
  $('#home').inert=true;overlay.hidden=false
- addVisit(id);document.title=(p?p[1]:pro?'作品集':tabs[id][1])+"｜Hao's Room"
- const content=p?detail(p,id):pro?'<div class="intro"><span>林冠豪　/　IT · MIS</span><h2>把重複的工作，做成工具。</h2><p>'+bio+'</p></div><div class="collection">'+projects.map(p=>card(p,'work')).join('')+'</div><div class="links">'+github+tab('notes')+'</div>':deskContent(id)
- overlay.innerHTML=pro?'<article class="work" aria-label="作品集"><div class="top"><button data-do="close"><img src="/room/cat.svg?v=tabby1" alt="">Hao&#39;s Room</button><a href="/#about">關於我</a><button data-do="close">回房間</button></div>'+content+'</article>':'<article role="dialog" aria-modal="true" aria-label="Hao OS" class="window"><div class="bar">'+icon('pc')+'Hao OS '+closeButton+'</div><div class="desk"><nav>'+Object.keys(tabs).map(k=>tab(k).replace('<a ',k===id?'<a aria-current="page" ':'<a ')).join('')+'</nav><section>'+content+'</section></div></article>'
+ addVisit(id);document.title=tabs[id][1]+"｜Hao's Room"
+ const content=deskContent(id)
+ overlay.innerHTML='<article role="dialog" aria-modal="true" aria-label="Hao OS" class="window"><div class="bar">'+icon('pc')+'Hao OS '+closeButton+'</div><div class="desk"><nav>'+Object.keys(tabs).map(k=>tab(k).replace('<a ',k===id?'<a aria-current="page" ':'<a ')).join('')+'</nav><section>'+content+'</section></div></article>'
  overlay.scrollTop=0;overlay.querySelector('button').focus({preventScroll:true})
- if(!pro)overlay.querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'})
+ if(id==='learning')mountStudy($('#study'))
+ overlay.querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'})
  if(id==='photo')postcard()
  if(id==='terminal')terminal()
 }
+const studyPlan = [
+  ["第一次模考", [["113-1 規劃模考", 90, "限時 90 分鐘完成 40 題。記下不確定的題號，交卷後填入分數。"], ["113-1 防護模考", 90, "限時 90 分鐘完成 40 題。記下不確定的題號，交卷後填入分數。"], ["兩科分開訂正", 60, "兩科分別整理錯題和猜對題，寫下判斷依據。下次複習先重做錯題。"]]],
+  ["資產與帳號權限", [["查 116 年度考期", 15, "到考試資訊頁確認中級場次、報名期限與考區。"], ["資產與風險", 45, "用設計圖檔、檔案伺服器與 AD 帳號做一張表。逐一列出資料負責人、威脅、弱點、衝擊與既有控制。"], ["權限與帳號", 45, "以新人、調職、離職各舉一例，列出申請、核准、執行與複核的人。解釋最小權限、職務區隔與定期審查。"], ["檔案權限案例", 120, "用虛構專案寫出共用資料夾權限清單，標明存取者、核准者與撤權時間。練習 113-2 兩科各 10 題，針對錯題寫出正確理由。"]]],
+  ["資安管理與稽核", [["ISMS 與稽核", 45, "用一項公司資安政策整理適用範圍、風險、控制措施、稽核證據及改善方式。複習 ISO 27001 管理制度。"], ["端點防護與紀錄", 45, "用電腦防毒告警練習，列出要核對的時間、使用者、主機、影響範圍與處理紀錄。比較防毒、EDR 與集中日誌的用途。"], ["法規與管理題", 120, "將法規、公司政策與技術控制分欄記錄。做 113-2 兩科各 10 題新題，重做前週錯題。檢查 116 年度報名進度。"]]],
+  ["風險與網路防護", [["風險處理", 45, "比較規避、降低、移轉、接受。用檔案伺服器停機案例說明剩餘風險應由誰決定。"], ["網路防護", 45, "畫出辦公室、訪客網路、遠端連線與伺服器的區隔。標明防火牆、VPN、MFA 與日誌的作用。"], ["網路安全情境題", 120, "針對遠端工作連回公司的情境，整理身分驗證、授權與稽核措施。做 113-2 兩科各 10 題新題，訂正並記下容易混淆的詞。"]]],
+  ["備份與災難復原", [["營運持續與災難復原", 45, "用圖檔服務中斷情境區分 RTO、RPO、備份頻率和還原耗時。各出一個例題測試自己。"], ["備份與還原驗證", 45, "設計紙上演練。列出要還原的資料、復原順序、驗證完整性的方法及負責人。"], ["復原優先順序", 120, "寫一頁檔案伺服器復原流程並檢查能否達到預定時間。完成 113-2 兩科剩餘題目，重做上週錯題。"]]],
+  ["事件通報與應變", [["通報與責任分工", 45, "比較資安事件、一般故障與個資事件。整理內部通報、責任人、應保存的紀錄，法規題查現行條文。"], ["事件應變", 45, "用可疑郵件與端點告警寫演練紀錄，說明確認、控制影響、保存證據、復原和事後改善的目的。"], ["演練與訂正", 120, "完成一份去識別化事件報告，包含時間軸、影響、處置、驗證結果。練 114-1 兩科各 10 題。"]]],
+  ["錯題複習", [["春節前複習", 45, "每科挑 5 題錯題，遮住答案重做。若仍答錯，各留一句提醒。確認 116 年度的報名、繳費與考試日期。"]]],
+  ["委外與弱點管理", [["供應商與委外風險", 45, "回顧先前 10 題。整理委外人員帳號期限、保密責任、第三方監督與合約終止後資料處理。"], ["弱點與更新管理", 45, "區分弱點掃描、滲透測試、原始碼檢測與資安健診的用途。從資產重要性、暴露範圍、修補可行性安排改善順序。"], ["弱點管理情境題", 120, "以虛構的系統更新案例，整理修補前測試、核准、回復方案及複查。做 114-1 兩科各 15 題新題並訂正。"]]],
+  ["安全開發與維運", [["管理題加強", 45, "比較常錯的兩個規劃主題。整理哪些情境問首要行動、哪些問最適控制。練習 114-1 規劃剩餘 15 題。"], ["安全開發與維運", 45, "整理需求、開發、測試、上線與維護階段的安全檢查。練習 114-1 防護剩餘 15 題。"], ["模考前整理", 120, "兩科各選 10 題舊錯題重做，標記看錯題、觀念不熟、複選漏選。安排最後三週未做過的完整試卷。再確認實際考試日。"]]],
+  ["114-2 模考", [["114-2 規劃模考", 90, "限時 90 分鐘完成 40 題。記下不確定的題號，交卷後填入分數。"], ["114-2 防護模考", 90, "限時 90 分鐘完成 40 題。記下不確定的題號，交卷後填入分數。"], ["兩科分開訂正", 60, "兩科分別整理錯題和猜對題，寫下判斷依據。下次複習先重做錯題。"]]],
+  ["115-1 模考", [["115-1 規劃模考", 90, "限時 90 分鐘完成 40 題。記下不確定的題號，交卷後填入分數。"], ["115-1 防護模考", 90, "限時 90 分鐘完成 40 題。記下不確定的題號，交卷後填入分數。"], ["兩科分開訂正", 60, "兩科分別整理錯題和猜對題，寫下判斷依據。下次複習先重做錯題。"]]],
+  ["115-2 模考", [["115-2 規劃模考", 90, "限時 90 分鐘完成 40 題。記下不確定的題號，交卷後填入分數。"], ["115-2 防護模考", 90, "限時 90 分鐘完成 40 題。記下不確定的題號，交卷後填入分數。"], ["兩科分開訂正", 60, "兩科分別整理錯題和猜對題，寫下判斷依據。下次複習先重做錯題。"]]]
+]
+// Study records stay on this device. IDs are stable within this edition.
+const studyKey = 'haoroom.ipas.2027.v1'
+let studyRecord
+function mountStudy(root) {
+  let temporary = false
+  try {
+    const stored = JSON.parse(localStorage.getItem(studyKey))
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) studyRecord = stored
+  } catch { temporary = true }
+  studyRecord ??= {}
+  const total = studyPlan.reduce((n,[,tasks])=>n+tasks.length,0)
+  const pad = n=>String(n).padStart(2,'0')
+  const next = studyPlan.findIndex(([,tasks],i)=>tasks.some((_,j)=>!studyRecord[i+'-'+j]))
+  function lesson([name,mins,description], i, j) {
+    const key = i+'-'+j
+    const score = studyRecord['score-'+key]
+    const mock = name.endsWith('模考')
+    return `<li>
+      <label class="lesson"><input type="checkbox" data-task="${key}" ${studyRecord[key]?'checked':''}>
+        <span>${name}</span><small>${mins} 分</small>
+      </label>
+      <div class="lesson-info">${description}</div>
+      ${mock?`<label class="marks">模考分數 <input type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="${name}分數" data-score="score-${key}" value="${Number.isInteger(score)?score:''}" placeholder="—"> / 100 <b></b></label>`:''}
+    </li>`
+  }
+  root.innerHTML = `<div class="study-title"><h2>學習進度</h2><span id="storage-note"></span></div>
+    <div class="study-meter">
+      <div><strong>iPAS 資訊安全工程師中級</strong><output aria-live="polite"></output></div>
+      <div class="track" aria-hidden="true"><i></i></div>
+      <div class="meter-caption"><span></span><span>模考目標　兩科各 80 分</span></div>
+    </div>
+    <div class="study-links">
+      <a href="https://ipd.nat.gov.tw/ipas/certification/ISE/learning-resources" target="_blank" rel="noopener noreferrer">歷屆試題 ↗</a>
+      <a href="https://ipd.nat.gov.tw/ipas/certification/ISE/exam-info" target="_blank" rel="noopener noreferrer">考試資訊 ↗</a>
+    </div>
+    ${studyPlan.map(([title,tasks],i)=>`<details ${i===next?'open':''}>
+      <summary><span>${pad(i+1)}</span>${title}<small></small></summary>
+      <ul>${tasks.map((task,j)=>lesson(task,i,j)).join('')}</ul>
+    </details>`).join('')}`
+  function update() {
+    let count=0
+    root.querySelectorAll('details').forEach(row=>{
+      const n=row.querySelectorAll('[data-task]:checked').length
+      const max=row.querySelectorAll('[data-task]').length
+      count+=n
+      row.classList.toggle('complete',n===max)
+      row.querySelector('summary small').textContent=n===max?'✓ 完成':n+' / '+max
+    })
+    root.querySelector('output').textContent=Math.round(count*100/total)+'%'
+    root.querySelector('.track i').style.width=count*100/total+'%'
+    root.querySelector('.meter-caption span').textContent=count===total?'全部完成！':count+' / '+total+' 項完成'
+    root.querySelector('#storage-note').textContent=temporary?'無法儲存，僅本次有效':'進度只存在此瀏覽器'
+    root.querySelectorAll('[data-score]').forEach(el=>{
+      const n=el.valueAsNumber
+      el.nextElementSibling.textContent=!el.validity.valid?'請填 0–100 整數':!Number.isFinite(n)?'':n>=80?'達標':n>=70?'再練習':'加強複習'
+    })
+  }
+  root.addEventListener('input',({target:el})=>{
+    const {task,score}=el.dataset
+    if(task) studyRecord[task]=el.checked
+    else if(score){
+      if(!el.validity.valid){update();return}
+      if(el.value==='')delete studyRecord[score]
+      else studyRecord[score]=el.valueAsNumber
+    } else return
+    try {localStorage.setItem(studyKey,JSON.stringify(studyRecord));temporary=false}
+    catch {temporary=true}
+    update()
+  })
+  update()
+}
+
 window.addEventListener('popstate',route)
 route()
