@@ -11,7 +11,7 @@
 
 ## Google 搜尋列
 
-首頁最上方的搜尋列（`#gsearch`）是一般表單，按 Enter 後在新分頁開啟 Google 搜尋結果。樣式在 room/links.css。
+首頁最上方的搜尋列（`#gsearch`）是一般表單，按 Enter 後在新分頁開啟 Google 搜尋結果。樣式在 room/links.css。輸入時由 room/search.js 向 Google 取得建議字詞（suggestqueries.google.com，非正式公開介面），取不到時不影響搜尋。
 
 ## 首頁捷徑
 

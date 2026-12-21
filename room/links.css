@@ -58,7 +58,7 @@
 #pet.sleep #heart{display:none}
 
 /* Google search */
-#gsearch {display:flex;flex:1 1 0;min-width:0;max-width:560px;height:clamp(44px,3.3vw,60px);margin:0 auto;background:var(--night);border:3px solid var(--cream);border-radius:7px;box-shadow:0 3px #100e24}
+#gsearch {position:relative;display:flex;flex:1 1 0;min-width:0;max-width:560px;height:clamp(44px,3.3vw,60px);margin:0 auto;background:var(--night);border:3px solid var(--cream);border-radius:7px;box-shadow:0 3px #100e24}
 #gsearch:focus-within {border-color:var(--yellow);box-shadow:0 3px #100e24,0 0 0 3px #ff9051}
 #gsearch input {flex:1;min-width:0;padding:0 0 0 14px;background:none;border:0;outline:0;color:var(--cream);font-size:clamp(16px,1.25vw,22px);appearance:none}
 #gsearch input::placeholder {color:#c3b8c9;opacity:1}
@@ -78,3 +78,8 @@
   #gsearch input {padding-left:9px}
   #gsearch button {width:34px}
 }
+#suggest {position:absolute;z-index:5;top:calc(100% + 9px);left:-3px;right:-3px;min-width:260px;max-height:min(460px,calc(100svh - 100px));margin:0;padding:6px;overflow:auto;overscroll-behavior:contain;list-style:none;background:#25213f;border:3px solid var(--cream);border-radius:7px;box-shadow:6px 6px #100e25}
+#suggest li {display:flex;align-items:center;gap:12px;min-height:40px;padding:4px 10px;border-radius:4px;font-size:16px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+#suggest svg {width:15px;height:15px;color:#a99fb8}
+#suggest li:is(:hover,[aria-selected=true]) {background:var(--yellow);color:var(--ink)}
+#suggest li:is(:hover,[aria-selected=true]) svg {color:inherit}
