@@ -223,7 +223,7 @@ function route(){
  const content=deskContent(id)
  overlay.innerHTML='<article role="dialog" aria-modal="true" aria-label="Hao OS" class="window"><div class="bar">'+icon('pc')+'Hao OS '+closeButton+'</div><div class="desk"><nav>'+Object.keys(tabs).map(k=>tab(k).replace('<a ',k===id?'<a aria-current="page" ':'<a ')).join('')+'</nav><section>'+content+'</section></div></article>'
  overlay.scrollTop=0;overlay.querySelector('button').focus({preventScroll:true})
- if(id==='learning')mountStudy($('#study'))
+ if(id==='learning')mountStudy($('#study'),location.hash==='#learning/papers')
  overlay.querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'})
  if(id==='photo')postcard()
  if(id==='terminal')terminal()
@@ -245,7 +245,47 @@ const studyPlan = [
 // Study records stay on this device. IDs are stable within this edition.
 const studyKey = 'haoroom.ipas.2027.v1'
 let studyRecord
-function mountStudy(root) {
+const examPapers = [
+  ["115-2", "https://yamol.tw/exam-115%E5%B9%B4++1152+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%99144574-144574.htm", "https://yamol.tw/exam-115%E5%B9%B4++1152+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9914457-144572.htm"],
+  ["115-1", "https://yamol.tw/exam-115%E5%B9%B4++1151+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%9913917-139173.htm", "https://yamol.tw/exam-115%E5%B9%B4++1151+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9913917-139174.htm"],
+  ["114-2", "https://yamol.tw/exam-114%E5%B9%B4++1142+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%9913041-130419.htm", "https://yamol.tw/exam-114%E5%B9%B4++1142+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9913041-130418.htm"],
+  ["114-1", "https://yamol.tw/exam-114%E5%B9%B4++1141+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9AI21+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%991-126080.htm", "https://yamol.tw/exam-114%E5%B9%B4++1141+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9912610-126101.htm"],
+  ["113-2", "https://yamol.tw/exam-113%E5%B9%B4++1132+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%9912212-122124.htm", "https://yamol.tw/exam-113%E5%B9%B4++1132+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9912198-121982.htm"],
+  ["113-1", "https://yamol.tw/exam-113%E5%B9%B4++1131+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%9911930-119307.htm", "https://yamol.tw/exam-113%E5%B9%B4++1131+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9911930-119309.htm"],
+  ["112-2", "https://yamol.tw/exam-112%E5%B9%B4++1122+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%9911608-116084.htm", "https://yamol.tw/exam-112%E5%B9%B4++1122+%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E8%A9%A6%E9%A1%8C_%E7%A7%91%E7%9B%AE1%EF%BC%9AI22%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7-116083.htm"],
+  ["112-1", "https://yamol.tw/exam-112%E5%B9%B4++1121+%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E4%B8%AD%E7%B4%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%9911423-114234.htm", "https://yamol.tw/exam-112%E5%B9%B4++1121+%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9911423-114235.htm"],
+  ["111", "https://yamol.tw/exam-111%E5%B9%B4++111+%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%99113002-113002.htm", "https://yamol.tw/exam-111%E5%B9%B4++111+ipas%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E8%A9%A6%E9%A1%8C_%E7%A7%91%E7%9B%AE+2%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2-112999.htm"],
+  ["110", "https://yamol.tw/exam-110%E5%B9%B4++110+%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%99103271-103271.htm", "https://yamol.tw/exam-110%E5%B9%B4++110+%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E8%A9%A6%E9%A1%8C%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%99104035-104035.htm"],
+  ["109", "https://yamol.tw/exam-109%E5%B9%B4++109+%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%9990119-90119.htm", "https://yamol.tw/exam-109%E5%B9%B4++109+%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9990128-90128.htm"],
+  ["108", "https://yamol.tw/exam-108%E5%B9%B4++2019++%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB_%E4%B8%AD%E7%B4%9A%EF%BC%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E8%A6%8F%E5%8A%83%E5%AF%A6%E5%8B%9986370-86370.htm", "https://yamol.tw/exam-108%E5%B9%B4++2019+%E4%B8%AD%E7%B4%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%AB%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8%E9%98%B2%E8%AD%B7%E5%AF%A6%E5%8B%9989907-89907.htm"]
+]
+const examTopics=['資訊安全規劃實務','資訊安全防護實務']
+function examLink(year,subject,compact=false) {
+  const source=examPapers.find(row=>row[0]===year)
+  if(!source)return ''
+  const topic=examTopics[subject-1]
+  const label=year+' '+topic
+  const online=source[subject]
+  const pdf=year==='115-2'?'/room/ipas/'+year+'-'+subject+'.pdf':''
+  const target='target="_blank" rel="noopener noreferrer"'
+  if(compact) return `<a class="to-exam" href="${pdf||online}" ${target} aria-label="開啟 ${label}">${year} ${topic.slice(4,6)} · ${pdf?'原卷 PDF':'線上卷'} ↗</a>`
+  return `<div class="paper">
+    ${pdf?`<a href="${pdf}" ${target} aria-label="閱讀 ${label} PDF">原卷 PDF ↗</a>
+    <a href="${pdf}" download="${year}-${topic}.pdf" aria-label="下載 ${label} PDF">下載 ↓</a>`:''}
+    <a href="${online}" ${target} aria-label="阿摩 ${label}">阿摩 ↗</a>
+  </div>`
+}
+function paperShelf(){
+  return `<div class="papers" aria-label="中級考古題">
+    <div class="paper-heading"><strong>歷屆試題</strong><span>12 場 · 24 份</span></div>
+    <a class="paper-pack" href="/room/ipas/iPAS-ISE-papers.zip" download>下載 115-2 兩科 PDF ＋ 歷屆索引 ↓</a>
+    <div class="paper-info">115-2 可離線閱讀。其餘 22 份為阿摩線上卷，部分功能需登入。答案以 <a href="https://ipd.nat.gov.tw/ipas/certification/ISE/learning-resources" target="_blank" rel="noopener noreferrer">iPAS 官方公告</a>為準。</div>
+    <table aria-label="各場次考卷"><thead><tr><th scope="col">場次</th>${examTopics.map(topic=>`<th scope="col">${topic.slice(4)}</th>`).join('')}</tr></thead>
+    <tbody>${examPapers.map(([y])=>`<tr><th scope="row">${y}</th><td>${examLink(y,1)}</td><td>${examLink(y,2)}</td></tr>`).join('')}</tbody></table>
+  </div>`
+}
+
+function mountStudy(root,showPapers=false) {
   let temporary = false
   try {
     const stored = JSON.parse(localStorage.getItem(studyKey))
@@ -259,11 +299,15 @@ function mountStudy(root) {
     const key = i+'-'+j
     const score = studyRecord['score-'+key]
     const mock = name.endsWith('模考')
+    const session=(name+' '+description).match(/11[2-5]-[12]/)?.[0]
+    const exams=session?(mock?examLink(session,name.includes('規劃')?1:2,true):
+      (name==='管理題加強'?examLink(session,1,true):name==='安全開發與維運'?examLink(session,2,true):
+       examLink(session,1,true)+examLink(session,2,true))):''
     return `<li>
       <label class="lesson"><input type="checkbox" data-task="${key}" ${studyRecord[key]?'checked':''}>
         <span>${name}</span><small>${mins} 分</small>
       </label>
-      <div class="lesson-info">${description}</div>
+      <div class="lesson-info">${description}</div>${exams}
       ${mock?`<label class="marks">模考分數 <input type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="${name}分數" data-score="score-${key}" value="${Number.isInteger(score)?score:''}" placeholder="—"> / 100 <b></b></label>`:''}
     </li>`
   }
@@ -274,13 +318,16 @@ function mountStudy(root) {
       <div class="meter-caption"><span></span><span>模考目標　兩科各 80 分</span></div>
     </div>
     <div class="study-links">
-      <a href="https://ipd.nat.gov.tw/ipas/certification/ISE/learning-resources" target="_blank" rel="noopener noreferrer">歷屆試題 ↗</a>
+      <a href="/#learning" ${!showPapers?'aria-current="page" class="selected"':''}>讀書計畫</a>
+      <a href="/#learning/papers" ${showPapers?'aria-current="page" class="selected"':''}>考古題庫</a>
       <a href="https://ipd.nat.gov.tw/ipas/certification/ISE/exam-info" target="_blank" rel="noopener noreferrer">考試資訊 ↗</a>
     </div>
+    ${showPapers?paperShelf():''}
+    <div ${showPapers?'hidden':''}>
     ${studyPlan.map(([title,tasks],i)=>`<details ${i===next?'open':''}>
       <summary><span>${pad(i+1)}</span>${title}<small></small></summary>
       <ul>${tasks.map((task,j)=>lesson(task,i,j)).join('')}</ul>
-    </details>`).join('')}`
+    </details>`).join('')}</div>`
   function update() {
     let count=0
     root.querySelectorAll('details').forEach(row=>{

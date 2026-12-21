@@ -112,3 +112,35 @@ h1{font-size:clamp(20px,5.7vw,38px);gap:8px}.study-link{margin-left:auto;font-si
  .study-meter .meter-caption{gap:4px;flex-wrap:wrap}
  #study summary small,.lesson small{font-size:12px}
 }
+
+#study .study-links{flex-wrap:wrap}
+#study .study-links .selected{background:#afe2ce}
+#study .study-links a:last-child{padding:0 3px;margin-left:auto;box-shadow:none;border:0;text-decoration:underline;text-underline-offset:4px}
+.paper-heading{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.paper-heading strong{font-size:19px}
+.paper-heading span,.paper-info{font-size:14px;color:#584c50}
+.paper-info a{text-decoration:underline}
+.paper-pack,.to-exam{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font-weight:700;border-radius:4px;padding:6px 11px;font-size:14px}
+.paper-pack{background:var(--yellow);border:2px solid var(--ink);box-shadow:0 2px var(--ink);margin:9px 0 12px}
+.to-exam{margin:8px 0 2px 30px;background:#ccebdd}
+.to-exam:hover,.paper-pack:hover{background:#ffe187}
+.papers table{border-spacing:0;width:100%;font-size:15px;margin:14px auto}
+.papers th,.papers td{text-align:center;padding:6px 2px;border-bottom:1px dashed #c5b691}
+.papers th:first-child{width:18%;white-space:nowrap}
+.papers td{width:41%}
+.papers thead{color:var(--cream);background:var(--ink)}
+.papers thead th{border:0;padding:10px 1px}
+.papers tbody tr:first-child{background:#f3ead6}
+.paper{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}
+.paper a{display:inline-flex;align-items:center;justify-content:center;color:#2a6355;font-weight:700;min-height:40px;padding:0 6px;border-radius:4px}
+.paper a:hover,.paper a:focus-visible{background:#ccebdd}
+.paper a[download]{color:#594975}
+@media(max-width:530px){
+ .paper{flex-direction:column;gap:0}
+ .papers table{font-size:14px}
+ .paper a{padding:0 1px}
+ #study .study-links a{padding:0 7px;font-size:13px}
+ #study .study-links{gap:6px}
+ .to-exam{margin-left:27px}
+ .paper-pack{width:100%;padding:6px 3px}
+}
