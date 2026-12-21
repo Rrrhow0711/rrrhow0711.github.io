@@ -5,6 +5,7 @@ const paths={
  plane:'M18 2h4v4l-7 7v8l-2 2-3-8-4 3v3l-2 1-2-4 1-2h3l3-4-8-3 2-2h8z',
  chip:'M6 1v3H4v2H1v2h3v3H1v2h3v3H1v2h3v2h2v3h2v-3h3v3h2v-3h3v3h2v-3h2v-2h3v-2h-3v-3h3v-2h-3V8h3V6h-3V4h-2V1h-2v3h-3V1h-2v3H8V1zM6 6h12v12H6zM9 9h6v6H9z',
  folder:'M1 4h9v2h12v14H1zM3 9v9h17V9z',
+ search:'M6 1h8v2h3v3h2v8h-2v2h2v2h2v2h2v3h-3v-2h-2v-2h-2v-2h-2v2H6v-2H3v-3H1V6h2V3h3zM7 4v2H4v8h3v2h6v-2h3V6h-3V4z',
  menu:'M2 4h20v3H2zM2 11h20v3H2zM2 18h20v3H2z',
  clock:'M7 1h10v2h3v2h2v3h1v9h-2v3h-3v2H6v-2H3v-3H1V7h2V5h2V3h2zM7 4v2H5v2H3v8h2v2h2v2h10v-2h2v-2h2V8h-2V6h-2V4zM11 6h2v6h5v2h-7z',
  sun:'M11 0h2v4h-2zM11 20h2v4h-2zM0 11h4v2H0zM20 11h4v2h-4zM3 3h3v3H3zM18 3h3v3h-3zM3 18h3v3H3zM18 18h3v3h-3zM9 6h6v2h2v2h1v5h-2v2H8v-2H6V9h2V7h1z',

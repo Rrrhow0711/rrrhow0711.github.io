@@ -13,14 +13,18 @@
 <link rel="icon" href="/room/cat.svg?v=tabby1">
 <link rel="preload" as="font" type="font/woff2" href="/room/pixel.woff2" crossorigin>
 <link rel="stylesheet" href="/room/room.css?v=papers2">
-<link rel="stylesheet" href="/room/links.css?v=paws6">
-<script src="/room/cat.js?v=paws6" defer></script><script src="/room/app.js?v=papers2" defer></script>
+<link rel="stylesheet" href="/room/links.css?v=search1">
+<script src="/room/cat.js?v=paws6" defer></script><script src="/room/app.js?v=search1" defer></script>
 </head>
 <body>
 <main id="home">
 <div id="stars" aria-hidden="true"></div>
 <header>
 <h1><img src="/room/cat.svg?v=tabby1" alt="">Hao's Room</h1>
+<form id="gsearch" role="search" action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer">
+<input type="search" name="q" required autocomplete="off" enterkeyhint="search" placeholder="Google 搜尋" aria-label="用 Google 搜尋（新分頁）">
+<button aria-label="搜尋" data-icon="search"></button>
+</form>
 <nav id="prices" aria-label="比價工具"></nav>
 <a href="/#learning" class="study-link pixelbtn"><span data-icon="learn"></span>學習進度</a>
 <button id="menubtn" class="square" aria-label="開啟選單" aria-expanded="false" aria-controls="menu" data-icon="menu"></button>

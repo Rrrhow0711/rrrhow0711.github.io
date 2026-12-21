@@ -56,3 +56,25 @@
 #scene #cat{image-rendering:auto}
 #pet:not(.happy) #heart{bottom:78%;left:47%}
 #pet.sleep #heart{display:none}
+
+/* Google search */
+#gsearch {display:flex;flex:1 1 0;min-width:0;max-width:560px;height:clamp(44px,3.3vw,60px);margin:0 auto;background:var(--night);border:3px solid var(--cream);border-radius:7px;box-shadow:0 3px #100e24}
+#gsearch:focus-within {border-color:var(--yellow);box-shadow:0 3px #100e24,0 0 0 3px #ff9051}
+#gsearch input {flex:1;min-width:0;padding:0 0 0 14px;background:none;border:0;outline:0;color:var(--cream);font-size:clamp(16px,1.25vw,22px);appearance:none}
+#gsearch input::placeholder {color:#c3b8c9;opacity:1}
+#gsearch input::-webkit-search-cancel-button {display:none}
+#gsearch button {width:46px;flex:none;color:var(--yellow);font-size:17px}
+#gsearch button:hover {background:var(--yellow);color:var(--night)}
+#gsearch + #prices {margin-left:0}
+@media (min-width:1300px) and (aspect-ratio > 1/1) {
+  #gsearch {position:absolute;left:50%;transform:translateX(-50%);width:min(62vw - 560px,560px)}
+  #gsearch + #prices {margin-left:auto}
+}
+@media (max-aspect-ratio:1/1) {
+  #gsearch {order:3;flex:0 0 100%;max-width:none;height:46px;border-width:2px}
+}
+@media (max-width:1000px) and (aspect-ratio > 1/1) {
+  #gsearch {height:40px;border-width:2px}
+  #gsearch input {padding-left:9px}
+  #gsearch button {width:34px}
+}

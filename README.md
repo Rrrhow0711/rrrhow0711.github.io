@@ -9,6 +9,10 @@
 - [pc-parts-prices](https://github.com/Rrrhow0711/pc-parts-prices) 需要持續發布才能提供資料並保留舊書籤。沿用原本的更新方式即可，無需另存價格到此儲存庫。
 - Pixelify Sans 字型授權見 room/font-license.txt。
 
+## Google 搜尋列
+
+首頁最上方的搜尋列（`#gsearch`）是一般表單，按 Enter 後在新分頁開啟 Google 搜尋結果。樣式在 room/links.css。
+
 ## 首頁捷徑
 
 桌機左右分列，直向裝置在房間下方顯示一列。所有連結都在新分頁開啟。圖示儲存在 room/brands/，瀏覽首頁不需要向捷徑網站發送請求。
