@@ -145,7 +145,12 @@ export async function sync(notes,revision){
   checkSession()
   if(!session||session.id!==id)throw Error(expired)
   if(!notes&&rows.length===0)logout()
-  if(rows.length!==1) throw Error(notes?'雲端已有新版本或權限已變更。請先下載備份，再重新載入。':'此帳號沒有 Vault 存取權。')
+  if(rows.length!==1){
+    // A conditional PATCH that matches no row means another tab or device saved first.
+    const err=Error(notes?'雲端已有新版本或權限已變更。請先下載備份，再重新載入。':'此帳號沒有 Vault 存取權。')
+    if(notes)err.code='conflict'
+    throw err
+  }
   return rows[0]
 }
 export async function googleReady(){

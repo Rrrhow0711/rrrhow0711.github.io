@@ -20,3 +20,15 @@
 - [Muse](https://muse.ai/images/landing/brand/muse-app-icon.svg) 採用 Meta 官網的 App 圖示。
 - Twitch 和 YouTube 使用 [Simple Icons](https://simpleicons.org/) 的圖形並套用品牌配色。
 - ChatGPT 和 Claude 使用 [Lobe Icons](https://github.com/lobehub/lobe-icons) 的 OpenAI 與 Claude 圖形，附有 [MIT 授權](room/brands/lobehub-license.txt)。商標屬於各自的權利人。
+
+## AI Vault（/vault/）
+
+私人筆記存在 Supabase，只有綁定的 Google 擁有者能讀寫；這個儲存庫只放前端程式，不放任何筆記、備份或憑證。
+
+- `vault.js`：登入後的外框、全部筆記、編輯器與統一的儲存流程（版本條件寫入，衝突時讀最新版再套用一次）。
+- `views.js`：每日總覽、每日日誌、長期記憶、Q 寶設定、MIS 知識庫、專案管理、待整理（對話整理）、知識庫檢查、設定與備份。
+- `core.js`：不碰畫面與網路的純邏輯（日誌解析、記憶、MIS、對話整理、檢查、差異比較）。
+- `md.js`：安全的 Markdown 顯示，全部用 textContent。
+- 每篇筆記的修改時間與修改歷史存在 Vault 內的 `99-System/vault-meta.md`，沒有更動資料庫結構。
+
+測試只用合成資料：`node --test tests/vault/core.test.mjs`

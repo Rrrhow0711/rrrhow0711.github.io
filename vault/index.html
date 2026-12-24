@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://ifpgvevtxiceuksoheal.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>AI Vault｜Rhow妙妙屋</title>
 <link rel="icon" href="/room/cat.svg">
-<link rel="stylesheet" href="vault.css">
-<script type="module" src="vault.js?v=remember30"></script>
+<link rel="stylesheet" href="vault.css?v=vault3">
+<script type="module" src="vault.js?v=vault3"></script>
 </head>
 <body>
 <header><a href="/"><img src="/room/cat.svg" alt="">Rhow妙妙屋</a><span class="sep">/</span><b>AI Vault</b><a class="right" href="/">回房間</a></header>
@@ -28,6 +28,8 @@
 </section>
 <section id="library" hidden>
 <div class="tools"><strong id="mode"></strong><span id="stamp"></span><button id="reload">同步</button><button id="import">匯入</button><button id="backup">下載備份</button><button id="leave">登出</button></div>
+<nav id="nav" aria-label="Vault 功能"></nav>
+<section id="view" hidden></section>
 <div id="desk">
 <aside>
 <div class="row"><b>我的筆記</b><button id="create" class="primary">＋ 新增</button></div>
@@ -48,5 +50,6 @@
 <div id="notice" role="status" hidden></div>
 <noscript>請開啟 JavaScript 後再使用 Vault。</noscript>
 <input id="file" type="file" accept=".zip,application/zip" hidden>
+<input id="textfile" type="file" accept=".md,.txt,text/plain,text/markdown" hidden>
 </main>
 </body></html>
