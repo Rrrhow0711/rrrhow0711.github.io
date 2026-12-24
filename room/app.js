@@ -188,7 +188,7 @@ async function postcard(){
   ctx.imageSmoothingEnabled=true
   ctx.drawImage(sprite,20+(b.left-a.left)*1040/a.width,20+(b.top-a.top)*585/a.height,b.width*1040/a.width,b.height*585/a.height)
  }
- ctx.fillStyle='#1b1934';ctx.font='700 45px Pixel, monospace';ctx.fillText("Hao’s Room",47,666);ctx.font='700 26px Pixel, monospace';ctx.fillText('Taipei  /  '+today,730,662)
+ ctx.fillStyle='#1b1934';ctx.font='700 45px Pixel, monospace';ctx.fillText("Rhow妙妙屋",47,666);ctx.font='700 26px Pixel, monospace';ctx.fillText('Taipei  /  '+today,730,662)
 }
 function download(){const a=document.createElement('a');a.download='Hao-Taipei-'+today+'.png';a.href=$('#snap').toDataURL();a.click()}
 const overlay=$('#overlay')
@@ -215,12 +215,12 @@ function route(){
   history.replaceState(null,'',pageURL(id))
  }
  if(!Object.hasOwn(tabs,id)){
-  overlay.hidden=true;$('#home').inert=false;overlay.innerHTML='';document.title="Hao's Room｜冠豪的像素工作室"
+  overlay.hidden=true;$('#home').inert=false;overlay.innerHTML='';document.title="Rhow妙妙屋"
   if(previous&&previous.isConnected)previous.focus({preventScroll:true});return
  }
  if(overlay.hidden)previous=document.activeElement?.closest('#menu')?$('#menubtn'):document.activeElement
  $('#home').inert=true;overlay.hidden=false
- addVisit(id);document.title=tabs[id][1]+"｜Hao's Room"
+ addVisit(id);document.title=tabs[id][1]+"｜Rhow妙妙屋"
  const content=deskContent(id)
  overlay.innerHTML='<article role="dialog" aria-modal="true" aria-label="Hao OS" class="window"><div class="bar">'+icon('pc')+'Hao OS '+closeButton+'</div><div class="desk"><nav>'+Object.keys(tabs).map(k=>tab(k).replace('<a ',k===id?'<a aria-current="page" ':'<a ')).join('')+'</nav><section>'+content+'</section></div></article>'
  overlay.scrollTop=0;overlay.querySelector('button').focus({preventScroll:true})
