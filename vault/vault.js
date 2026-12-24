@@ -2,7 +2,7 @@ import {readZip,writeZip,valid,validate} from './archive.js'
 import {callbackLogin,login,logout,sync,googleReady,loginExpiry} from './cloud.js?v=vault3'
 import {META,stamp,titleOf,taipeiDate,readMeta,writeMeta,usage} from './core.js?v=vault3'
 import {render,el} from './md.js?v=vault3'
-import {VIEWS,NAV} from './views.js?v=vault5'
+import {VIEWS,NAV} from './views.js?v=vault6'
 const $=id=>document.getElementById(id)
 let cloud=false,dirty=false,busy=false,modified=false,notes={},revision=0,current='',timer,editing=false
 let editBase,view='dashboard',formDirty=false,metaWarned=false

@@ -16,7 +16,8 @@ function input(type='text',props={}){
 function select(options,value=''){
   const s=el('select')
   for(const o of options){const [v,l]=Array.isArray(o)?o:[o,o];s.append(new Option(l,v))}
-  s.value=value
+  // Setting a value that no option has would leave nothing selected.
+  if([...s.options].some(o=>o.value===String(value)))s.value=value
   return s
 }
 const field=(label,control,wide)=>{const w=el('label','','field'+(wide?' wide':''));w.append(el('span',label),control);return w}
@@ -59,7 +60,7 @@ function journalCard(app,ymd,open){
     return d
   }
   const j=C.parseJournal(text)
-  s.append(el('span','完成 '+j.done.length+' · 待辦 '+j.todo.length+' · '+(j.mood?'心情 '+j.mood+'/5':'心情未填'),'muted'))
+  s.append(el('span','完成 '+j.done.length+' · 待辦 '+j.todo.length,'muted'))
   const extra=[['focus','focus'],['morale','morale'],['challenge','challenge']].filter(([k])=>j[k])
   if(extra.length)d.append(el('p',extra.map(([k,l])=>l+'：'+j[k]).join('　'),'muted'))
   let any=false
@@ -87,19 +88,10 @@ VIEWS.dashboard=(root,app)=>{
   const tiles=el('div','','tiles')
   const recent=C.recentNotes(app.notes,5)
   for(const [label,v] of [['筆記總數',Object.keys(app.notes).filter(x=>x!==C.META).length],
-    ['今日完成',has?j.done.length:'—'],['今日待辦',has?j.todo.length:'—'],['心情',j.mood?j.mood+'/5':'未填']]){
+    ['今日完成',has?j.done.length:'—'],['今日待辦',has?j.todo.length:'—']]){
     const t=el('div','','tile');t.append(el('small',label),el('b',String(v)));tiles.append(t)
   }
   root.append(tiles)
-  const mood=card('今日心情','mood')
-  const m=select([['','未填'],...[1,2,3,4,5].map(n=>[String(n),n+' 分'])],j.mood?String(j.mood):'')
-  mood.append(el('p','1 到 5 分由你自己填，可以留白。系統不會推測心情。','muted'),row(field('分數',m),
-    btn('儲存心情',()=>app.run(()=>commit(app,n=>{
-      const v=m.value?Number(m.value):null
-      if(n[p]==null&&v==null)return n
-      return {...n,[p]:C.setMood(n[p],today,v)}
-    },{reason:'心情',message:m.value?'已記錄心情。':'已清除心情。'})))))
-  root.append(mood)
   const days=card('今天與最近七天')
   for(let i=0;i<=7;i++)days.append(journalCard(app,C.addDays(today,-i),i===0))
   root.append(days)
