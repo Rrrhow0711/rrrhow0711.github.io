@@ -23,14 +23,15 @@ const paths={
 const icon=k=>k==='cat'?'<img width="24" src="/room/cat.svg?v=tabby1" alt="">':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
 const prices='<a href="/flights/">'+icon('plane')+'機票比價</a><a href="/parts/">'+icon('chip')+'電腦比價</a>'
+const vaultLink='<a href="/vault/">'+icon('folder')+'AI Vault</a>'
 const tabs={desktop:['pc','Hao OS'],learning:['learn','學習進度'],about:['id','關於我'],photo:['photo','拍張明信片'],terminal:['terminal','終端機'],badges:['star','成就紀錄']}
 const pageURL=k=>'/#'+k
 const tab=k=>'<a href="'+pageURL(k)+'">'+icon(tabs[k][0])+tabs[k][1]+'</a>'
 $('#prices').innerHTML=prices
-$('#menu').innerHTML=prices+['learning','desktop','about','photo','terminal','badges'].map(tab).join('')+'<button data-do="hints">'+icon('eye')+'物件提示</button><button data-do="auto">'+icon('clock')+'跟隨台北時間</button>'
-$('#quick').innerHTML='<a href="#desktop">'+icon('pc')+'Hao OS</a>'+tab('about')+tab('learning')+'<button data-do="pet">'+icon('cat')+'摸摸貓</button>'
+$('#menu').innerHTML=prices+vaultLink+['learning','desktop','about','photo','terminal','badges'].map(tab).join('')+'<button data-do="hints">'+icon('eye')+'物件提示</button><button data-do="auto">'+icon('clock')+'跟隨台北時間</button>'
+$('#quick').innerHTML='<a href="#desktop">'+icon('pc')+'Hao OS</a>'+tab('about')+tab('learning')+vaultLink+'<button data-do="pet">'+icon('cat')+'摸摸貓</button>'
 const spots=[
- ['#desktop','Hao OS',24.6,37,20.5,13],['#about','關於我',27.9,30.7,3.5,7.5],['#learning','學習進度',56.3,52.7,9.5,15],
+ ['#desktop','Hao OS',24.6,37,20.5,13],['#about','關於我',27.9,30.7,3.5,7.5],['vault','AI Vault',56.3,52.7,9.5,15],
  ['time','切換窗景',64,22,19,19],['#photo','拍張明信片',65.6,46.2,5.8,6.8],['audio','耳機音效',20.5,27.5,6.5,10.5],
  ['light','開關檯燈',17.5,38.6,6.8,10.5],['coffee','喝杯咖啡',26.4,54.6,3.6,6.2],['rest','午睡一下',70.8,56,14.8,17]
 ]
@@ -48,6 +49,7 @@ const today=taipei().slice(0,10)
 state.visited=state.visited.map(x=>x==='#notes'?'#learning':x)
 if(!state.days.includes(today)&&state.days.length<7)state.days.push(today)
 const addVisit=name=>{if(!state.visited.includes(name))state.visited.push(name);save()}
+if(state.visited.includes('#learning')&&!state.visited.includes('vault'))addVisit('vault')
 if(+taipei().slice(11,13)<6)addVisit('midnight')
 save()
 let timer,sound=false,audio
@@ -106,6 +108,7 @@ function action(a){
   return
  }
  addVisit(a)
+ if(a==='vault'){location.assign('/vault/');return}
  if(a.startsWith('#')){navigate(pageURL(a.slice(1)));return}
  if(a==='pet'){
   qBuddy(3);state.count++;save();kitty('belly',4400);tone(740);tone(980,.1)
@@ -147,7 +150,7 @@ const closeButton='<button data-do="close" class="exit" aria-label="回到房間
 function about(){return '<h2>嗨，我是冠豪。</h2><p>'+bio+'</p><h3>工作桌上</h3><p>電腦部署與資產管理、AD 帳號與權限、CAD 和 SketchUp 使用支援。遇到重複問題，我會先留下排查筆記，再試著自動化。</p><h3>離開電腦後</h3><p>研究相機、規劃下一趟日本旅行，還有陪貓。偶爾也會為了替牠畫一條尾巴，又坐回電腦前。</p>'+github}
 function deskContent(id){
  switch(id){
- case 'desktop':return '<h2>常用工具</h2><div class="launcher">'+tab('learning')+prices+tab('terminal')+tab('photo')+tab('badges')+'</div>'
+ case 'desktop':return '<h2>常用工具</h2><div class="launcher">'+vaultLink+tab('learning')+prices+tab('terminal')+tab('photo')+tab('badges')+'</div>'
  case 'learning':return '<div id="study"></div>'
  case 'about':return about()
  case 'terminal':return '<h2>Terminal</h2><div class="term"><pre id="log">Hao OS  /  Local Terminal\n輸入 help 查看指令。</pre><form id="cli"><label for="cmd">hao ~ $</label><input id="cmd" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-label="輸入指令"><button>執行</button></form></div><div class="links">'+['help','whoami','skills','learn','cat','clear'].map(x=>'<button data-cmd="'+x+'">'+x+'</button>').join('')+'</div>'
