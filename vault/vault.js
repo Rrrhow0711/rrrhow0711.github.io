@@ -1,5 +1,5 @@
 import {readZip,writeZip,valid,validate} from './archive.js'
-import {callbackLogin,login,logout,sync,googleReady} from './cloud.js'
+import {callbackLogin,login,logout,sync,googleReady,loginExpiry} from './cloud.js?v=remember30'
 const $=id=>document.getElementById(id)
 const el=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node}
 let cloud=false,dirty=false,busy=false,modified=false,notes={},revision=0,current='',timer,editing=false
@@ -116,6 +116,9 @@ function stamp(row){
 function mount(row,remote){
   notes=validate(row.notes);revision=row.revision;cloud=remote;dirty=false;modified=false
   $('mode').textContent=cloud?'私人雲端':'本機模式'
+  const end=cloud&&loginExpiry()
+  $('mode').title=end?'登入有效至 '+new Date(end).toLocaleString('zh-TW'):''
+  if(cloud&&!end)notify('此瀏覽器無法保留登入，關閉分頁後需要重新登入。')
   $('reload').hidden=!cloud;$('leave').textContent=cloud?'登出':'關閉'
   $('gate').hidden=true;$('library').hidden=false
   stamp(row);folders()
@@ -169,13 +172,19 @@ $('backup').onclick=()=>task(async()=>{
   notify('請確認 ZIP 已下載完成。')
 })
 function lock(){
-  if(cloud)logout()
   cloud=false;notes={};current='';dirty=false;modified=false
   editor(false);$('reader').replaceChildren();$('list').replaceChildren();$('folder').replaceChildren()
   $('search').value='';$('path').textContent='';$('notice').hidden=true
   $('library').hidden=true;$('gate').hidden=false
 }
-$('leave').onclick=()=>{if(discard()&&(!dirty||confirm('離開會丟失尚未備份的筆記，仍要關閉？')))lock()}
+$('leave').onclick=()=>{
+  if(!discard()||(dirty&&!confirm('離開會丟失尚未備份的筆記，仍要關閉？')))return
+  if(cloud)logout()
+  else lock()
+}
+window.addEventListener('vault-locked',()=>{
+  if(cloud){lock();notify('已登出，請重新登入以開啟私人筆記。')}
+})
 window.addEventListener('beforeunload',e=>{if(modified||dirty||busy){e.preventDefault();e.returnValue=true}})
 window.addEventListener('pagehide',lock)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
@@ -190,9 +199,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 $('signin').onclick=()=>task(login)
 await task(async()=>{
-  try{if(await callbackLogin())mount(await sync(),true)}
-  catch(err){logout();throw err}
-
+  if(await callbackLogin())mount(await sync(),true)
 })
 
 googleReady().then(ready=>{
