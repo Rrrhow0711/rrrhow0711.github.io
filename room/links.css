@@ -83,3 +83,8 @@
 #suggest svg {width:15px;height:15px;color:#a99fb8}
 #suggest li:is(:hover,[aria-selected=true]) {background:var(--yellow);color:var(--ink)}
 #suggest li:is(:hover,[aria-selected=true]) svg {color:inherit}
+
+/* Keep the bookshelf above the transparent padding of the cat canvas. */
+#scene #spots{z-index:4}
+#home:not(.show) #spots:not(:has(:hover)) .spot[data-do="vault"] em{opacity:1;translate:0 0}
+.spot[data-do="vault"] em{bottom:94%;color:var(--yellow);border-color:currentColor;pointer-events:auto}

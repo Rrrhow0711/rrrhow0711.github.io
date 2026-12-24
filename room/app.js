@@ -31,7 +31,7 @@ $('#prices').innerHTML=prices
 $('#menu').innerHTML=prices+vaultLink+['learning','desktop','about','photo','terminal','badges'].map(tab).join('')+'<button data-do="hints">'+icon('eye')+'物件提示</button><button data-do="auto">'+icon('clock')+'跟隨台北時間</button>'
 $('#quick').innerHTML='<a href="#desktop">'+icon('pc')+'Hao OS</a>'+tab('about')+tab('learning')+vaultLink+'<button data-do="pet">'+icon('cat')+'摸摸貓</button>'
 const spots=[
- ['#desktop','Hao OS',24.6,37,20.5,13],['#about','關於我',27.9,30.7,3.5,7.5],['vault','AI Vault',56.3,52.7,9.5,15],
+ ['#desktop','Hao OS',24.6,37,20.5,13],['#about','關於我',27.9,30.7,3.5,7.5],['vault','AI Vault',56.5,50.2,9,14.5],
  ['time','切換窗景',64,22,19,19],['#photo','拍張明信片',65.6,46.2,5.8,6.8],['audio','耳機音效',20.5,27.5,6.5,10.5],
  ['light','開關檯燈',17.5,38.6,6.8,10.5],['coffee','喝杯咖啡',26.4,54.6,3.6,6.2],['rest','午睡一下',70.8,56,14.8,17]
 ]
