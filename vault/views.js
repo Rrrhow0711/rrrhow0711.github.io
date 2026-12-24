@@ -91,19 +91,7 @@ VIEWS.dashboard=(root,app)=>{
     const t=el('div','','tile');t.append(el('small',label),el('b',String(v)));tiles.append(t)
   }
   root.append(tiles)
-  const grid=el('div','','grid2')
-  const add=card('快速新增到今日日誌')
-  const kind=select(['highlight','done','todo','hard','decision'].map(k=>[k,C.JOURNAL_LABEL[k]]),'todo')
-  const text=input('text',{placeholder:'輸入一句話，按 Enter 新增',maxLength:500})
-  const go=()=>app.run(async()=>{
-    const v=value(text)
-    if(!v)throw Error('請輸入內容。')
-    await commit(app,n=>({...n,[p]:C.addJournalItem(n[p],today,kind.value,v)}),{reason:'快速新增',message:'已加到今日日誌「'+C.JOURNAL_LABEL[kind.value]+'」。'})
-  })
-  text.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}}
-  add.append(row(field('段落',kind),field('內容',text,true)),row(btn('新增',go,'primary')),
-    el('p','已有今日日誌時只會追加，不會重建原文。','muted'))
-  const mood=card('今日心情')
+  const mood=card('今日心情','mood')
   const m=select([['','未填'],...[1,2,3,4,5].map(n=>[String(n),n+' 分'])],j.mood?String(j.mood):'')
   mood.append(el('p','1 到 5 分由你自己填，可以留白。系統不會推測心情。','muted'),row(field('分數',m),
     btn('儲存心情',()=>app.run(()=>commit(app,n=>{
@@ -111,8 +99,7 @@ VIEWS.dashboard=(root,app)=>{
       if(n[p]==null&&v==null)return n
       return {...n,[p]:C.setMood(n[p],today,v)}
     },{reason:'心情',message:m.value?'已記錄心情。':'已清除心情。'})))))
-  grid.append(add,mood)
-  root.append(grid)
+  root.append(mood)
   const days=card('今天與最近七天')
   for(let i=0;i<=7;i++)days.append(journalCard(app,C.addDays(today,-i),i===0))
   root.append(days)
