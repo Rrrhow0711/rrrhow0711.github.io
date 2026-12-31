@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict'
+import {newJob,encodeJob,decodeJob,listJobs,jobPath,updateStage,handoff} from '../../vault/qhub.js'
+const job=newJob('比較螢幕','測試資料：<img src=x onerror=alert(1)>')
+let a=job
+assert.deepEqual(decodeJob(jobPath(job.id),encodeJob(job)),job)
+assert.equal(decodeJob('unrelated.md',encodeJob(job)),null)
+assert.equal(decodeJob(jobPath(job.id),'unsafe'),null)
+assert.equal(listJobs({'unrelated.md':encodeJob(job),[jobPath(job.id)]:encodeJob(job)}).length,1)
+assert.throws(()=>handoff(a,1))
+assert.throws(()=>updateStage(a,1,'done','test'))
+assert.throws(()=>updateStage(a,0,'done',''))
+a=updateStage(a,0,'done','Duet verified mock output')
+assert.match(handoff(a,1),/Duet verified mock output/)
+a=updateStage(a,1,'blocked','需要核准')
+assert.throws(()=>handoff(a,2))
+a=updateStage(a,1,'done','Muse mock output')
+assert.throws(()=>updateStage(a,0,'pending',''))
+assert.match(handoff(a,2),/Muse mock output/)
+a=updateStage(a,2,'done','summary mock')
+assert.equal(a.stages.every(s=>s.state==='done'),true)
+assert.throws(()=>updateStage({...a,cancelled:true},2,'running',''))
+assert.throws(()=>newJob('','x'))
+console.log('QHub core: all 14 assertions pass')
