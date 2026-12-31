@@ -3,6 +3,8 @@ import {callbackLogin,login,logout,sync,googleReady,loginExpiry} from './cloud.j
 import {META,stamp,titleOf,taipeiDate,readMeta,writeMeta,usage} from './core.js?v=vault3'
 import {render,el} from './md.js?v=vault3'
 import {VIEWS,NAV} from './views.js?v=vault6'
+import {qhubView} from './qhub.js?v=1'
+VIEWS.qhub=qhubView
 const $=id=>document.getElementById(id)
 let cloud=false,dirty=false,busy=false,modified=false,notes={},revision=0,current='',timer,editing=false
 let editBase,view='dashboard',formDirty=false,metaWarned=false
@@ -201,7 +203,7 @@ const app={
   usage:()=>usage(notes),
   meta:()=>readMeta(notes),writeMeta,
 }
-$('nav').replaceChildren(...NAV.map(([id,label])=>{const b=el('button',label);b.type='button';b.dataset.view=id;b.onclick=()=>show(id);return b}))
+$('nav').replaceChildren(...[...NAV,['qhub','AI 關係圖']].map(([id,label])=>{const b=el('button',label);b.type='button';b.dataset.view=id;b.onclick=()=>show(id);return b}))
 $('view').addEventListener('input',e=>{if(!e.target.closest('[data-filter]'))formDirty=true})
 $('search').oninput=list;$('folder').onchange=list
 $('create').onclick=()=>edit(true);$('edit').onclick=()=>edit(false)
